@@ -1,0 +1,537 @@
+{
+ "updated": "2026-12-12T21:30:00-06:00",
+ "updatedNote": "First build. Positions from Starbase watcher logs, press and public X posts up to 12 Dec 2026.",
+ "nextFlight": {
+  "name": "Starship Flight 16",
+  "vehicles": "Ship 43 + Booster 23",
+  "site": "Starbase Pad 2",
+  "target": "No earlier than 16-20 Dec 2026 (unofficial)",
+  "note": "Goals reported: catch both stages, deploy Starlink V3 satellites."
+ },
+ "vehicles": [
+  {
+   "id": "S43",
+   "type": "ship",
+   "loc": "mb2",
+   "flight": "Flight 16",
+   "status": "Static fires done at Massey's (single-engine deorbit burn + six-engine full duration). Back in Mega Bay 2 awaiting stacking for launch.",
+   "date": "2026-12-07",
+   "src": "https://starlust.org/spacex-conducts-starships-static-fire-test-for-flight-16-prepares-flight-17-booster-for-transport-to-florida/",
+   "phase": "ready",
+   "progress": 86,
+   "history": [
+    {
+     "date": "2026-12-07",
+     "text": "Rolled back from Massey's to Mega Bay 2"
+    },
+    {
+     "date": "2026-12-05",
+     "text": "Single-engine deorbit-burn static fire, then a full six-engine static fire at Massey's"
+    },
+    {
+     "date": "2026-12-04",
+     "text": "Rolled to Massey's for static fire"
+    }
+   ]
+  },
+  {
+   "id": "B23",
+   "type": "booster",
+   "loc": "mb1",
+   "flight": "Flight 16",
+   "status": "Static fire on Pad 2 on 11 Dec, lifted off the mount and rolled back to Mega Bay 1 on 12 Dec.",
+   "date": "2026-12-12",
+   "src": "https://starshipdesk.com/strips/",
+   "phase": "ready",
+   "progress": 86,
+   "history": [
+    {
+     "date": "2026-12-12",
+     "text": "Lifted off the Pad 2 mount and returned to Mega Bay 1"
+    },
+    {
+     "date": "2026-12-11",
+     "text": "Static fire on Pad 2"
+    },
+    {
+     "date": "2026-12-10",
+     "text": "Static fire postponed"
+    },
+    {
+     "date": "2026-12-09",
+     "text": "Rolled out to Pad 2"
+    }
+   ]
+  },
+  {
+   "id": "B24",
+   "type": "booster",
+   "loc": "ytml",
+   "flight": "Flight 17",
+   "status": "On the barge You'll Thank Me Later at Port Canaveral, heading for KSC. Shipped without engines; Raptors go in at Gigabay Florida before tests at LC-39A.",
+   "date": "2026-12-12",
+   "src": "https://teslanorth.com/2026/12/12/spacex-starship-booster-arrives-florida/",
+   "phase": "engines",
+   "progress": 56,
+   "history": [
+    {
+     "date": "2026-12-12",
+     "text": "Arrived at Port Canaveral on the barge You'll Thank Me Later"
+    },
+    {
+     "date": "2026-12-08",
+     "text": "Left the Port of Brownsville (approximate date)"
+    },
+    {
+     "date": "2026-12-06",
+     "text": "Rolled out of the Gigabay, lying horizontal, for transport"
+    },
+    {
+     "date": "2026-12-04",
+     "text": "Moved from Mega Bay 1 to the Gigabay"
+    }
+   ]
+  },
+  {
+   "id": "S44",
+   "type": "ship",
+   "loc": "mb2",
+   "flight": "Flight 17",
+   "status": "Cryo tested at Massey's 20-23 Nov; engines and outfitting underway. Next: static fire, then the barge to Florida.",
+   "date": "2026-11-24",
+   "src": "https://starshipdesk.com/strips/",
+   "phase": "engines",
+   "progress": 60,
+   "history": [
+    {
+     "date": "2026-11-24",
+     "text": "Engine and outfitting work underway in Mega Bay 2"
+    },
+    {
+     "date": "2026-11-23",
+     "text": "Cryo testing at Massey's complete"
+    },
+    {
+     "date": "2026-11-20",
+     "text": "Cryo testing began at Massey's"
+    }
+   ]
+  },
+  {
+   "id": "S45",
+   "type": "ship",
+   "loc": "mb2",
+   "flight": "",
+   "status": "Stacking complete; outfitting since 10 Nov.",
+   "date": "2026-12-01",
+   "src": "https://starshipdesk.com/strips/",
+   "phase": "outfitting",
+   "progress": 30,
+   "history": [
+    {
+     "date": "2026-11-10",
+     "text": "Stacking complete; outfitting began"
+    }
+   ]
+  },
+  {
+   "id": "S46",
+   "type": "ship",
+   "loc": "mb2",
+   "flight": "",
+   "status": "Stacking complete 8 Dec; outfitting begun.",
+   "date": "2026-12-08",
+   "src": "https://starshipdesk.com/strips/",
+   "phase": "outfitting",
+   "progress": 22,
+   "history": [
+    {
+     "date": "2026-12-08",
+     "text": "Stacking complete; outfitting began"
+    }
+   ]
+  },
+  {
+   "id": "B25",
+   "type": "booster",
+   "loc": "mb1",
+   "flight": "",
+   "status": "Stacking complete 4 Dec.",
+   "date": "2026-12-04",
+   "src": "https://starshipdesk.com/strips/",
+   "phase": "outfitting",
+   "progress": 20,
+   "history": [
+    {
+     "date": "2026-12-04",
+     "text": "Stacking complete"
+    }
+   ]
+  },
+  {
+   "id": "B26",
+   "type": "booster",
+   "loc": "mb1",
+   "flight": "",
+   "status": "Stacking; A4 section added 11 Dec.",
+   "date": "2026-12-11",
+   "src": "https://starshipdesk.com/strips/",
+   "phase": "stacking",
+   "progress": 10,
+   "history": [
+    {
+     "date": "2026-12-11",
+     "text": "A4 section stacked"
+    }
+   ]
+  },
+  {
+   "id": "S42",
+   "type": "ship",
+   "loc": "gigabay",
+   "flight": "Flight 15",
+   "status": "Flew 13 Nov, first upper stage caught by the tower. Not to be reflown; slated for public display.",
+   "date": "2026-12-12",
+   "src": "https://starshipdesk.com/strips/",
+   "phase": "flown",
+   "progress": 100,
+   "history": [
+    {
+     "date": "2026-12-12",
+     "text": "Moved into the Gigabay; slated for public display"
+    },
+    {
+     "date": "2026-11-13",
+     "text": "Flight 15: 22.5-hour mission, deployed 26 Starlink V3 satellites, first upper stage caught by the tower"
+    }
+   ]
+  },
+  {
+   "id": "S40",
+   "type": "ship",
+   "loc": "gigabay",
+   "flight": "Flight 13",
+   "status": "Recovered after splashdown; first vehicle into the Starbase Gigabay. Visible rust and flap damage.",
+   "date": "2026-11-08",
+   "src": "https://spacejunkie.hu/starship-hirfolyam-starbase-es-kennedy-urkozpont-2026-juliustol/",
+   "phase": "flown",
+   "progress": 100,
+   "history": [
+    {
+     "date": "2026-11-08",
+     "text": "Moved into the Gigabay"
+    },
+    {
+     "date": "2026-10-07",
+     "text": "Returned to Brownsville after recovery"
+    },
+    {
+     "date": "2026-07-24",
+     "text": "Flight 13: deployed Starlink V3 satellites and survived a soft splashdown"
+    }
+   ]
+  },
+  {
+   "id": "B20",
+   "type": "booster",
+   "loc": "gone",
+   "flight": "Flight 13",
+   "status": "Flew Flight 13 on 24 Jul after a last-second abort on 16 Jul. Its landing burn fell short and it hit the Gulf harder than planned (reports differ). Booster number from Starbase watcher logs.",
+   "date": "2026-07-24",
+   "src": "https://spaceflightnow.com/2026/07/25/super-heavy-starship-rocket-chalks-up-mostly-successful-test-flight/?mr=artemis",
+   "phase": "flown",
+   "progress": 100,
+   "history": [
+    {
+     "date": "2026-07-24",
+     "text": "Flight 13 launched; booster lost in the Gulf after its landing burn"
+    },
+    {
+     "date": "2026-07-17",
+     "text": "Destacked after the abort"
+    },
+    {
+     "date": "2026-07-16",
+     "text": "Launch aborted at T-0"
+    }
+   ]
+  },
+  {
+   "id": "B22",
+   "type": "booster",
+   "loc": "gone",
+   "flight": "Flight 15",
+   "status": "Boostback cut short by a low-fuel alarm and guidance abort; diverted to the Gulf instead of a catch.",
+   "date": "2026-11-13",
+   "src": "https://starshipdesk.com/strips/",
+   "phase": "flown",
+   "progress": 100,
+   "history": [
+    {
+     "date": "2026-11-13",
+     "text": "Flight 15: low-fuel alarm and guidance abort ended the boostback; diverted to the Gulf"
+    }
+   ]
+  },
+  {
+   "id": "S41",
+   "type": "ship",
+   "loc": "gone",
+   "flight": "Flight 14",
+   "status": "Splashed down in the Pacific after Flight 14.",
+   "date": "2026-09-28",
+   "src": "https://starshipdesk.com/strips/",
+   "phase": "flown",
+   "progress": 100,
+   "history": [
+    {
+     "date": "2026-09-28",
+     "text": "Flight 14: splashed down in the Pacific"
+    }
+   ]
+  },
+  {
+   "id": "B21",
+   "type": "booster",
+   "loc": "gone",
+   "flight": "Flight 14",
+   "status": "Expended in the Gulf after Flight 14.",
+   "date": "2026-09-28",
+   "src": "https://starshipdesk.com/strips/",
+   "phase": "flown",
+   "progress": 100,
+   "history": [
+    {
+     "date": "2026-09-28",
+     "text": "Flight 14: expended in the Gulf"
+    }
+   ]
+  }
+ ],
+ "spots": {
+  "masseys": "Empty since Ship 43 left on 7 Dec.",
+  "pad1": "No vehicle reported.",
+  "pad2": "Empty since Booster 23 rolled back on 12 Dec. Deluge piping damage found 9 Dec.",
+  "starfactory": "Ship sections and nosecones in production.",
+  "rocketgarden": "No vehicle reported in latest logs."
+ },
+ "barge": {
+  "name": "You'll Thank Me Later",
+  "short": "YTML",
+  "loc": "port_canaveral",
+  "lat": 28.408,
+  "lon": -80.595,
+  "where": "Port Canaveral, Florida, passing Jetty Park on the way up the Banana River to the KSC Turn Basin",
+  "cargo": "Super Heavy Booster 24 (no engines fitted)",
+  "date": "2026-12-12",
+  "next": "Unload Booster 24 at KSC, then return to Brownsville to collect Ship 44 for Flight 17.",
+  "facts": [
+   "Modified roll-on, roll-off barge with ballast pumps and tank pressurisation for loading",
+   "No engines of its own: a tug tows it",
+   "Carries one Starship stage per trip",
+   "About a week from Brownsville to the Space Coast, weather permitting",
+   "A second barge, YTML 2, is being built"
+  ],
+  "log": [
+   {
+    "date": "2026-12-12",
+    "text": "Sailed past Jetty Park into Port Canaveral with Booster 24, bound for Kennedy Space Center"
+   },
+   {
+    "date": "2026-12-08",
+    "text": "Left the Port of Brownsville with Booster 24 (approximate date)"
+   },
+   {
+    "date": "2026-12-06",
+    "text": "Booster 24 rolled out of the Starbase Gigabay, lying horizontal, for the trip to the port"
+   },
+   {
+    "date": "2026-05-27",
+    "text": "Arrived at the Port of Brownsville for the first time"
+   }
+  ],
+  "src": "https://spacecoastdaily.com/2026/12/spacex-starship-super-heavy-booster-passes-port-canaveral-on-way-to-kennedy-space-center/"
+ },
+ "news": [
+  {
+   "date": "2026-12-12",
+   "dept": "Starship",
+   "title": "Booster 24 reaches Florida aboard You'll Thank Me Later",
+   "text": "The first Super Heavy for a Florida launch arrived at Port Canaveral. Engines go in at KSC, then ground tests at LC-39A ahead of a launch targeted for January 2027.",
+   "src": "https://teslanorth.com/2026/12/12/spacex-starship-booster-arrives-florida/"
+  },
+  {
+   "date": "2026-12-12",
+   "dept": "Starship",
+   "title": "Booster 23 back in Mega Bay 1 after its static fire",
+   "text": "The Flight 16 booster was lifted off the Pad 2 mount and rolled back to the production site.",
+   "src": "https://starshipdesk.com/strips/"
+  },
+  {
+   "date": "2026-12-11",
+   "dept": "Starship",
+   "title": "Booster 23 static fire on Pad 2",
+   "text": "The Flight 16 booster fired its engines a day after a postponement. Reports differ on whether it ran the full duration.",
+   "src": "https://starshipdesk.com/strips/"
+  },
+  {
+   "date": "2026-12-11",
+   "dept": "Falcon",
+   "title": "Falcon 9 launches NROL-53 from Vandenberg",
+   "text": "A classified reconnaissance satellite launched after a 10 Dec scrub caused by a boat in the keep-out zone.",
+   "src": "https://starlust.org/watch-spacexs-flight-17-starship-booster-begins-its-journey-to-kennedy-space-center-in-florida/"
+  },
+  {
+   "date": "2026-12-11",
+   "dept": "Facilities",
+   "title": "Texas moves toward selling Boca Chica park land to SpaceX",
+   "text": "Parks commissioners told staff to gather public input on selling about 1,300 acres around the Starbase launch site. No sale is approved yet.",
+   "src": "https://www.tpr.org/environment/2026-12-11/texas-takes-step-toward-sale-of-state-park-land-to-spacex"
+  },
+  {
+   "date": "2026-12-11",
+   "dept": "Company",
+   "title": "SPCX up 4% as Tesla merger talks end; Cleared launched",
+   "text": "Shares closed at $144.76. SpaceX also introduced Cleared, which gives airlines real-time launch information to cut flight disruptions.",
+   "src": "https://www.fool.com/coverage/stock-market-today/2026/12/11/stock-market-today-dec-11-spacex-stock-jumps-4-as-tesla-merger-talks-end-and-launch-ambitions-accelerate/"
+  },
+  {
+   "date": "2026-12-11",
+   "dept": "Starlink",
+   "title": "Starlink Mobile to buy 800 MHz spectrum",
+   "text": "Reported this week: SpaceX agreed to acquire a nationwide low-band spectrum portfolio of up to 14 MHz paired in the 800 MHz band.",
+   "src": "https://starlust.org/space-weekly-recap-december-5-december-11-2026-key-stories-you-may-have-missed"
+  },
+  {
+   "date": "2026-12-09",
+   "dept": "Starship",
+   "title": "Booster 23 rolls to Pad 2; deluge damage found",
+   "text": "Watchers saw the Flight 16 booster reach the pad while deluge testing turned up damaged piping.",
+   "src": "https://spacejunkie.hu/starship-hirfolyam-starbase-es-kennedy-urkozpont-2026-juliustol/"
+  },
+  {
+   "date": "2026-12-07",
+   "dept": "Company",
+   "title": "Tesla and SpaceX call off merger talks",
+   "text": "Tesla disclosed the end of months of talks in a regulatory filing.",
+   "src": "https://finance.yahoo.com/economy/policy/articles/week-review-fed-hikes-rates-161350533.html"
+  },
+  {
+   "date": "2026-12-07",
+   "dept": "Starship",
+   "title": "Ship 43 returns to Mega Bay 2",
+   "text": "The Flight 16 ship rolled back from Massey's after its static fires.",
+   "src": "https://spacejunkie.hu/starship-hirfolyam-starbase-es-kennedy-urkozpont-2026-juliustol/"
+  },
+  {
+   "date": "2026-12-06",
+   "dept": "Starship",
+   "title": "Booster 24 leaves the Gigabay for Florida",
+   "text": "Laid horizontal and moved to the Port of Brownsville for the barge trip to Kennedy Space Center.",
+   "src": "https://starlust.org/watch-spacexs-flight-17-starship-booster-begins-its-journey-to-kennedy-space-center-in-florida/"
+  },
+  {
+   "date": "2026-12-05",
+   "dept": "Starship",
+   "title": "Ship 43 completes Flight 16 static fires",
+   "text": "A single-engine deorbit-burn test was followed hours later by a full six-engine firing at Massey's.",
+   "src": "https://starlust.org/spacex-conducts-starships-static-fire-test-for-flight-16-prepares-flight-17-booster-for-transport-to-florida/"
+  },
+  {
+   "date": "2026-12-04",
+   "dept": "Falcon",
+   "title": "Falcon 9 lifts radar satellites for MDA and ICEYE",
+   "text": "Five satellites launched from Florida, four of them Earth-observation radar craft.",
+   "src": "https://www.space.com/space-exploration/launches-spacecraft/spacex-launches-4-earth-observing-radar-satellites-and-1-mystery-spacecraft-to-orbit-from-florida-video"
+  },
+  {
+   "date": "2026-11-13",
+   "dept": "Starship",
+   "title": "Flight 15: Ship 42 caught by the tower",
+   "text": "A 22.5-hour mission deployed 26 Starlink V3 satellites and ended in the first upper-stage catch. Booster 22 missed its catch and went into the Gulf.",
+   "src": "https://starshipdesk.com/strips/"
+  }
+ ],
+ "upcoming": [
+  {
+   "date": "2026-12-16",
+   "when": "16-20 Dec",
+   "label": "Starship Flight 16 from Starbase (unofficial)",
+   "dept": "Starship"
+  },
+  {
+   "date": "2026-12-19",
+   "when": "19 Dec",
+   "label": "Falcon 9, Amazon Leo LF-04 (24 satellites)",
+   "dept": "Falcon"
+  },
+  {
+   "date": "2027-01-01",
+   "when": "Jan 2027",
+   "label": "Starship Flight 17, first Florida launch from LC-39A (target)",
+   "dept": "Starship"
+  }
+ ],
+ "departments": [
+  {
+   "name": "Starship",
+   "status": "Flight 16 vehicles tested; Florida operations starting",
+   "points": [
+    "Flight 15 (13 Nov) achieved the first upper-stage tower catch",
+    "Ship 43 and Booster 23 both static fired for Flight 16",
+    "Booster 24 in Florida for Flight 17 from LC-39A",
+    "Five ships and three boosters in build or outfitting at Starbase"
+   ]
+  },
+  {
+   "name": "Falcon",
+   "status": "Steady launches from both coasts",
+   "points": [
+    "NROL-53 from Vandenberg on 11 Dec",
+    "Radar satellites for MDA and ICEYE on 4 Dec",
+    "Amazon Leo LF-04 scheduled 19 Dec"
+   ]
+  },
+  {
+   "name": "Dragon",
+   "status": "No new Dragon flights found this week",
+   "points": [
+    "The next update will add crew and cargo missions as they are announced"
+   ]
+  },
+  {
+   "name": "Starlink",
+   "status": "Expanding into direct-to-phone service",
+   "points": [
+    "Agreement to buy 800 MHz low-band spectrum for Starlink Mobile",
+    "Starlink V3 satellites now launching on Starship"
+   ]
+  },
+  {
+   "name": "Propulsion",
+   "status": "Raptor installation moves to Florida",
+   "points": [
+    "Booster 24 shipped without engines; Raptors fitted at KSC",
+    "Raptor and Merlin testing continues at McGregor"
+   ]
+  },
+  {
+   "name": "Facilities",
+   "status": "Starbase growing; Florida Gigabay ready",
+   "points": [
+    "Proposed purchase of about 1,300 acres of Boca Chica State Park land",
+    "Gigabay Florida reported complete; LC-39A Starship pad waiting",
+    "Supercompute facility planned on SpaceX land near the Port of Brownsville"
+   ]
+  },
+  {
+   "name": "Company",
+   "status": "Public since June 2026 (NASDAQ: SPCX)",
+   "points": [
+    "Tesla merger talks ended 7 Dec",
+    "Shares at $144.76 on 11 Dec",
+    "Cleared launched for airlines"
+   ]
+  }
+ ]
+}

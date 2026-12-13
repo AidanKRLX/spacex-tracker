@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SpaceX tracker</title>
+<meta name="claude:search" content="A SpaceX progress tracker with a zoomable satellite map of every SpaceX site and what it does, a zoomable Starbase site plan showing which Starships and Super Heavy boosters sit in each bay, pad and test stand, with ship and booster graphics that fill up as each vehicle nears completion and open a build-progress pop-up, and a tracker for the Starship transport barge. Tabs cover the fleet, the barge, hourly news and each department from Starship to Starlink. Dark map-room look with stainless-steel vehicle icons.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0b0e12);--ink:light-dark(#0d1117,#e9edf1);--mute:light-dark(#545d66,#9aa5b0);
+--line:light-dark(#dde1e5,#232a32);--card:light-dark(#f3f4f6,#131920);
+--land:light-dark(#e9e3d2,#1a1e22);--land2:light-dark(#ddd4bd,#272d34);--water:light-dark(#a9cbe0,#13416a);--water2:light-dark(#8fb8d3,#1b5384);
+--pave:light-dark(#cfd2d4,#343b43);--bldg:light-dark(#8c949b,#5b6570);--steel:light-dark(#b9c1c8,#c9d0d6);
+--unf:light-dark(rgba(13,17,23,.07),rgba(233,237,241,.1));--acc:#e5381b;--acc2:light-dark(#b8260c,#ff6a4d);--head:#0a0c0f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.cond{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;line-height:1.05;margin:0}
+a{color:var(--acc2)}
+button{font:inherit;color:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:max(16px,4vw)}
+header{background:var(--head);color:#f2f4f6}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px;padding-block:18px 12px}
+.top h1{font-size:clamp(32px,5vw,48px);letter-spacing:.01em}
+.stamp{color:#aab3bc;font-size:14px}
+.next{margin-inline-start:auto;display:flex;gap:10px;align-items:center;font-size:15px;background:#1a1f26;border-radius:8px;padding:8px 12px}
+.next b{color:#ff6a4d;font-family:"Barlow Condensed";font-size:20px}
+nav{display:flex;gap:4px;overflow-x:auto}
+nav a{flex:none;color:#c8ced4;text-decoration:none;padding:12px 16px;font-family:"Barlow Condensed";font-size:20px;border-bottom:3px solid transparent;min-height:44px}
+nav a[aria-current=page]{color:#fff;border-color:var(--acc)}
+nav a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+section{display:none;padding-block:22px 48px}
+section.on{display:block}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.seg button,.chip{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:8px 16px;min-height:44px;cursor:pointer;font-weight:500}
+.seg button[aria-pressed=true],.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.maprow{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:18px;align-items:start}
+@media(max-width:1100px){.maprow{grid-template-columns:minmax(0,1fr)}}
+.stage{background:var(--water);border-radius:12px;overflow:hidden;position:relative}
+.stage svg{display:block;width:100%;height:auto}
+.note{font-size:13px;color:var(--mute);margin-top:8px}
+#satwrap{position:relative}
+#sat{height:min(74vh,700px);min-height:420px;border-radius:12px;overflow:hidden;background:#0b0e12}
+#fly{display:flex;gap:6px;overflow-x:auto;margin-bottom:10px}#fly .chip{flex:none}
+.leaflet-container{font:15px Barlow,system-ui,sans-serif}
+.leaflet-tooltip.lbl{background:rgba(10,12,15,.88);color:#fff;border:0;border-radius:5px;font:600 15px/1.2 "Barlow Condensed",sans-serif;box-shadow:none;padding:3px 8px}
+.leaflet-tooltip.lbl::before{display:none}
+.leaflet-tooltip.hot{background:#e5381b}
+.leaflet-tooltip.lblbig{font-size:18px}
+.bargeic{background:#e5381b;border:2px solid #fff;border-radius:4px}
+.vbtn{all:unset;cursor:pointer;display:inline-grid;justify-items:center;gap:1px;min-width:26px;font:600 14px/1.1 "Barlow Condensed",sans-serif}
+.vbtn:focus-visible,.pcard:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.vbtn.hot,.pcard.hot,.vfig.hot{color:var(--acc)}
+.vg{display:block;overflow:visible}
+.vwrap{background:none;border:0}
+.vcard{position:absolute;bottom:2px;background:rgba(10,12,15,.9);color:#e9edf1;border-radius:8px;padding:5px 10px 6px;white-space:nowrap;--unf:rgba(255,255,255,.07);font:600 15px/1.2 "Barlow Condensed",sans-serif}
+.vcard.l{right:9px}.vcard.r{left:9px}.vcard.lb{right:9px;bottom:auto;top:2px}
+.vcard .vrow{display:flex;gap:10px;margin-top:5px;align-items:end}
+.vcard .vbtn.hot{color:#ff6a4d}
+.vl button.vrowb{display:flex;gap:12px;align-items:center}
+.vmini{flex:none;color:var(--ink)}.vmini.hot{color:var(--acc)}
+.pl{display:grid;gap:18px;margin-bottom:30px}
+.pl h3{font-size:24px;margin-bottom:8px}
+.prow{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 8px}
+.pcard{all:unset;cursor:pointer;flex:none;display:grid;justify-items:center;gap:3px;background:var(--card);border-radius:10px;padding:14px 10px 10px;min-width:104px;color:var(--ink);text-align:center}
+.pcard:hover{box-shadow:inset 0 0 0 2px var(--line)}
+.pcard b{font:700 24px/1 "Barlow Condensed",sans-serif;color:var(--ink);margin-top:6px}
+.pcard span{font-size:13px;color:var(--mute);line-height:1.25}
+.pcard .pp{font:700 18px "Barlow Condensed",sans-serif;color:var(--acc2)}
+.mbar{display:block;height:6px;background:var(--card);border-radius:3px;overflow:hidden;margin-top:4px;width:120px;max-width:100%}.mbar i{display:block;height:100%;background:var(--acc)}
+dialog#vd{border:0;border-radius:14px;padding:0;width:min(760px,calc(100vw - 24px));max-width:none;background:var(--bg);color:var(--ink);box-shadow:0 24px 70px rgba(0,0,0,.45)}
+dialog#vd::backdrop{background:rgba(5,7,10,.62)}
+.vdin{padding:24px;max-height:calc(100vh - 48px);overflow:auto;position:relative}
+.vx{position:absolute;top:12px;right:12px;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:26px;line-height:1;cursor:pointer}
+.vdg{display:grid;grid-template-columns:130px minmax(0,1fr);gap:22px;align-items:end;margin-bottom:8px}
+@media(max-width:520px){.vdg{grid-template-columns:96px minmax(0,1fr);gap:14px}}
+.vfig{position:relative;color:var(--ink);width:64px}
+.vpct{position:absolute;left:70px;transform:translateY(50%);font:700 22px "Barlow Condensed",sans-serif;color:var(--acc2);white-space:nowrap}
+#vd h2{font-size:clamp(34px,6vw,48px);padding-right:48px}
+.meter{height:12px;background:var(--card);border-radius:6px;overflow:hidden;margin:14px 0 6px}.meter i{display:block;height:100%;background:var(--acc)}
+.pc{margin:0 0 10px;font-size:18px}
+#vd h3{font-size:24px;margin:20px 0 8px}
+.steps{list-style:none;padding:0;margin:0}
+.steps li{display:grid;grid-template-columns:24px minmax(0,1fr);column-gap:12px;padding:6px 0 10px;position:relative}
+.steps li::before{content:"";display:grid;place-items:center;width:20px;height:20px;border-radius:50%;border:2px solid var(--line);background:var(--bg);grid-row:span 2;margin-top:2px;box-sizing:border-box;font:700 12px Barlow,sans-serif;color:var(--bg);position:relative;z-index:1}
+.steps li::after{content:"";position:absolute;left:9px;top:28px;bottom:-4px;width:2px;background:var(--line)}
+.steps li:last-child::after{display:none}
+.steps li.done::before{content:"\2713";background:var(--ink);border-color:var(--ink)}
+.steps li.done::after{background:var(--ink)}
+.steps li.now::before{background:var(--acc);border-color:var(--acc)}
+.steps li.now b::after{content:" · in progress";color:var(--acc2)}
+.steps li:not(.done):not(.now) b{color:var(--mute)}
+.steps span{font-size:14px;color:var(--mute)}
+#satmsg{position:absolute;inset:56px 0 0;display:grid;place-items:center;text-align:center;padding:24px;background:rgba(11,14,18,.92);color:#e9edf1;border-radius:12px;z-index:500}
+#satmsg[hidden]{display:none}
+#satmsg p{max-width:46ch;margin:0 0 12px}
+.panel{background:var(--card);border-radius:12px;padding:18px;max-height:78vh;overflow:auto}
+.panel h2{font-size:30px;margin-bottom:4px}
+.panel h3{font-size:20px;margin:16px 0 6px}
+.own{display:inline-block;font-size:13px;font-weight:600;background:var(--bg);border-radius:6px;padding:2px 8px;margin:4px 0 8px}
+.vl{list-style:none;margin:0;padding:0}
+.vl li{border-top:1px solid var(--line);padding:9px 0}
+.vl button{all:unset;cursor:pointer;display:block;width:100%}
+.vl button:focus-visible{outline:2px solid var(--acc)}
+.vid{font-family:"Barlow Condensed";font-size:22px;font-weight:700}
+.tag{font-size:13px;font-weight:600;color:var(--acc2);margin-inline-start:8px}
+.small{font-size:14px;color:var(--mute)}
+svg text{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:600}
+.hit{cursor:pointer}
+.hit:hover .bx,.hit:focus .bx{stroke:var(--acc);stroke-width:3}
+.hit:focus{outline:none}
+.big{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-bottom:22px}
+.big div{border-top:3px solid var(--ink);padding-top:8px}
+.big b{display:block;font-family:"Barlow Condensed";font-size:clamp(32px,4vw,44px);line-height:1}
+.bars{display:grid;gap:8px;margin-bottom:26px}
+.bar{display:grid;grid-template-columns:150px minmax(0,1fr) 30px;gap:10px;align-items:center;font-size:15px}
+.bar i{display:block;height:18px;background:var(--steel);border-radius:3px}
+.bar.hot i{background:var(--acc)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th{text-align:start;font-size:13px;color:var(--mute);font-weight:600;border-bottom:2px solid var(--ink);padding:6px 8px}
+td{border-bottom:1px solid var(--line);padding:9px 8px;vertical-align:top}
+td:first-child{font-family:"Barlow Condensed";font-size:20px;font-weight:700;white-space:nowrap}
+.hero{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:800px){.hero{grid-template-columns:minmax(0,1fr)}}
+.hero h2{font-size:clamp(36px,5vw,52px)}
+.where{font-size:20px;margin:10px 0}
+.facts{padding-inline-start:20px}
+.log{list-style:none;padding:0;margin:0}
+.log li{display:grid;grid-template-columns:92px minmax(0,1fr);gap:12px;padding:8px 0;border-top:1px solid var(--line)}
+.log time,.news time{font-weight:600;color:var(--mute);font-size:14px}
+.filters{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+#q{font-size:16px;padding:10px 14px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px;width:min(100%,320px)}
+.news{list-style:none;padding:0;margin:0;display:grid;gap:0}
+.news li{display:grid;grid-template-columns:110px minmax(0,1fr);gap:16px;padding:14px 0;border-top:1px solid var(--line)}
+@media(max-width:560px){.news li,.log li{grid-template-columns:minmax(0,1fr);gap:2px}}
+.news h3{font-size:24px;margin:2px 0 4px}
+.news p{margin:0 0 4px;max-width:70ch}
+.dept{font-size:13px;font-weight:600;color:var(--acc2)}
+.cols{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:28px}
+@media(max-width:850px){.cols{grid-template-columns:minmax(0,1fr)}}
+.up{list-style:none;padding:0;margin:0}
+.up li{padding:10px 0;border-top:1px solid var(--line)}
+.up b{font-family:"Barlow Condensed";font-size:22px;display:block}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}
+.dc{background:var(--card);border-radius:12px;padding:18px}
+.dc h2{font-size:30px}
+.dc .st{font-weight:600;margin:6px 0}
+.dc ul{padding-inline-start:18px;margin:0}
+.sec-h{font-size:clamp(32px,4.5vw,46px);margin-bottom:6px}
+.lede{color:var(--mute);margin:0 0 18px;max-width:70ch}
+footer{background:var(--head);color:#aab3bc;font-size:14px;padding-block:22px}
+footer a{color:#ff8a70}
+.scroll{overflow-x:auto}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start;white-space:normal}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;font-family:Barlow;font-size:13px;font-weight:600;color:var(--mute)}.stack td:empty{display:none}.bar{grid-template-columns:110px minmax(0,1fr) 24px}}
+@media(prefers-reduced-motion:no-preference){.stage svg{animation:fade .35s ease}@keyframes fade{from{opacity:.2;transform:scale(.98)}}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="steelg" x1="0" x2="1"><stop offset="0" stop-color="#8a939b"/><stop offset=".42" stop-color="#f1f3f5"/><stop offset="1" stop-color="#7b848c"/></linearGradient></defs></svg>
+<header>
+ <div class="wrap top">
+  <h1>SpaceX tracker</h1>
+  <span class="stamp" id="stamp">Loading latest positions…</span>
+  <div class="next" id="next"></div>
+ </div>
+ <div class="wrap"><nav id="nav">
+  <a href="#map">Map</a><a href="#fleet">Fleet</a><a href="#barge">Barge</a><a href="#news">News</a><a href="#departments">Departments</a>
+ </nav></div>
+</header>
+
+<main class="wrap">
+ <section id="s-map">
+  <div class="seg" role="group" aria-label="Map view">
+   <button id="v-sat" data-v="sat">Satellite</button>
+   <button id="v-us" data-v="us">United States</button>
+   <button id="v-starbase" data-v="starbase">Starbase plan</button>
+   <button id="v-coast" data-v="coast">Space Coast plan</button>
+  </div>
+  <div class="maprow">
+   <div><div id="satwrap" hidden><div id="fly" role="group" aria-label="Jump to"></div><div id="sat" aria-label="Satellite map of SpaceX sites"></div><div id="satmsg" hidden><div><p><b>Satellite imagery can't load here.</b> Claude-hosted pages block outside map imagery. The same tracker with the live satellite map is on its own website.</p><p><a href="https://aidankrlx.github.io/spacex-tracker/#satellite" target="_blank" rel="noopener" style="color:#ff8a70;font-weight:600">Open the live satellite map</a>, or use the plan views here.</p><button class="chip" data-v="starbase">Show the Starbase plan</button></div></div></div><div class="stage" id="stage"></div><p class="note" id="mapnote"></p></div>
+   <aside class="panel" id="panel" aria-live="polite"></aside>
+  </div>
+ </section>
+
+ <section id="s-fleet">
+  <h2 class="sec-h">Where every Starship is</h2>
+  <p class="lede">Each graphic fills from the bottom as the vehicle moves through its build phases; the red line marks how far along it is. Red outlines are vehicles assigned to an upcoming flight. Click any vehicle for its progress.</p>
+  <div class="pl" id="pline"></div>
+  <div class="bars" id="bars"></div>
+  <div class="filters" role="group" aria-label="Vehicle type">
+   <button class="chip" id="f-all" data-t="all">All</button><button class="chip" id="f-ship" data-t="ship">Ships</button><button class="chip" id="f-booster" data-t="booster">Boosters</button>
+  </div>
+  <div class="scroll"><table class="stack"><thead><tr><th>Vehicle</th><th>Where</th><th>Phase</th><th>Latest</th><th>Seen</th></tr></thead><tbody id="ftable"></tbody></table></div>
+ </section>
+
+ <section id="s-barge">
+  <div class="hero">
+   <div>
+    <p class="small">Starship transport barge</p>
+    <h2 id="b-name">You'll Thank Me Later</h2>
+    <p class="where" id="b-where"></p>
+    <div class="big" id="b-big"></div>
+    <h3 class="cond" style="font-size:24px">Voyage log</h3>
+    <ul class="log" id="b-log"></ul>
+   </div>
+   <div>
+    <div class="stage" id="b-map"></div>
+    <p class="note">Route drawn as an approximate Gulf of Mexico path. The barge has no engines and is towed by a tug; positions come from port watchers and press reports, not a live AIS feed.</p>
+    <h3 class="cond" style="font-size:24px;margin-top:18px">About the barge</h3>
+    <ul class="facts" id="b-facts"></ul>
+   </div>
+  </div>
+ </section>
+
+ <section id="s-news">
+  <div class="cols">
+   <div>
+    <h2 class="sec-h">Latest SpaceX news</h2>
+    <p class="lede" id="n-lede">Refreshed every hour from news sites and public posts on X.</p>
+    <div class="filters" id="nf" role="group" aria-label="Department filter"></div>
+    <input id="q" type="search" placeholder="Search news" aria-label="Search news">
+    <ul class="news" id="nlist"></ul>
+   </div>
+   <aside>
+    <h2 class="cond" style="font-size:30px;margin-bottom:6px">Coming up</h2>
+    <ul class="up" id="up"></ul>
+   </aside>
+  </div>
+ </section>
+
+ <section id="s-departments">
+  <h2 class="sec-h">Progress by department</h2>
+  <p class="lede">Where each part of SpaceX stands this week.</p>
+  <div class="grid" id="depts"></div>
+ </section>
+</main>
+<dialog id="vd" aria-labelledby="vd-t"><div class="vdin"><button class="vx" id="vd-x" aria-label="Close">&times;</button><div id="vd-body"></div></div></dialog>
+
+<footer><div class="wrap">Unofficial tracker, not affiliated with SpaceX. Positions come from public sightings and reports and can lag by hours or days; every entry links its source. Starbase and Space Coast maps are schematic, not to scale. Live satellite version: <a href="https://aidankrlx.github.io/spacex-tracker/">aidankrlx.github.io/spacex-tracker</a></div></footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const link=(u,t='Source')=>/^https:\/\//.test(u||'')?`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a>`:'';
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const fd=s=>{const m=/^(\d{4})-(\d\d)-(\d\d)/.exec(s||'');return m?`${+m[3]} ${MON[m[2]-1]} ${m[1]}`:esc(s)};
+const fds=s=>{const m=/^(\d{4})-(\d\d)-(\d\d)/.exec(s||'');return m?`${+m[3]} ${MON[m[2]-1]}`:esc(s)};
+const gmap=(lat,lon)=>`https://www.google.com/maps/@${lat},${lon},2500m/data=!3m1!1e3`;
+
+/* Fixed facts about places: what each site is and who holds the land */
+const SITES=[
+ {id:'starbase',hub:'starbase',name:'Starbase',place:'Starbase, Texas',lat:25.9879,lon:-97.186,own:'Owned',role:'SpaceX headquarters, Starship factory and launch site. SpaceX owns most of the former Boca Chica Village; the city of Starbase was incorporated in 2025.',zoom:'starbase'},
+ {id:'masseys',hub:'starbase',name:"Massey's test site",place:'Starbase, Texas',lat:25.96287,lon:-97.21328,own:'Owned',role:'Cryogenic proof tests and ship static fires on a dedicated stand.'},
+ {id:'bpark',hub:'starbase',name:'Boca Chica State Park land',place:'Around Starbase, Texas',lat:26.0,lon:-97.18,own:'Proposed purchase',role:'SpaceX has offered to buy about 1,300 acres around the launch site, conserving about 600. Texas commissioners began public input on 11 Dec 2026; nothing is approved.'},
+ {id:'brownsville',hub:'starbase',name:'Port of Brownsville',place:'Brownsville, Texas',lat:25.95,lon:-97.4,own:'Owned land and port berth',role:'Where Starship stages are loaded onto the barge for Florida. A supercompute facility is planned on SpaceX land nearby.'},
+ {id:'mcgregor',hub:'ctx',name:'McGregor engine test site',place:'McGregor, Texas',lat:31.4,lon:-97.44,own:'Owned and leased',role:'Raptor and Merlin engine testing and Falcon stage tests.'},
+ {id:'bastrop',hub:'ctx',name:'Starlink factory',place:'Bastrop, Texas',lat:30.11,lon:-97.32,own:'Owned',role:'Starlink terminal and kit manufacturing.'},
+ {id:'hawthorne',hub:'la',name:'Hawthorne',place:'Hawthorne, California',lat:33.92,lon:-118.33,own:'Owned and leased',role:'Falcon 9 and Dragon production, mission control and engineering.'},
+ {id:'longbeach',hub:'la',name:'Port of Long Beach',place:'Long Beach, California',lat:33.75,lon:-118.21,own:'Leased berth',role:'West Coast droneship and Dragon recovery base.'},
+ {id:'slc4e',hub:'vsfb',name:'SLC-4E',place:'Vandenberg Space Force Base, California',lat:34.632,lon:-120.611,own:'Leased from US Space Force',role:'Falcon 9 polar, Starlink and national-security launches, with the LZ-4 landing zone.'},
+ {id:'slc6',hub:'vsfb',name:'SLC-6',place:'Vandenberg Space Force Base, California',lat:34.581,lon:-120.627,own:'Leased from US Space Force',role:'Being converted for Falcon 9 and Falcon Heavy.'},
+ {id:'redmond',hub:'redmond',name:'Redmond',place:'Redmond, Washington',lat:47.67,lon:-122.12,own:'Leased',role:'Starlink satellite design and production.'},
+ {id:'lc39a',hub:'cape',name:'LC-39A',place:'Kennedy Space Center, Florida',lat:28.608,lon:-80.604,own:'Leased from NASA',role:'Falcon Heavy and crewed Dragon pad, plus a new Starship tower awaiting the first Florida flight.',zoom:'coast'},
+ {id:'slc40',hub:'cape',name:'SLC-40',place:'Cape Canaveral Space Force Station, Florida',lat:28.562,lon:-80.577,own:'Leased from US Space Force',role:'Busiest Falcon 9 pad, with a crew access tower.',zoom:'coast'},
+ {id:'slc37',hub:'cape',name:'SLC-37',place:'Cape Canaveral Space Force Station, Florida',lat:28.532,lon:-80.567,own:'Leased from US Space Force',role:'Planned Starship pads, still in FAA and environmental review.',zoom:'coast'},
+ {id:'gbfl',hub:'cape',name:'Gigabay Florida, Roberts Road',place:'Kennedy Space Center, Florida',lat:28.51,lon:-80.68,own:'On KSC land under NASA agreement',role:'Starship stacking and future production. Booster 24 gets its Raptors here.',zoom:'coast'},
+ {id:'portcan',hub:'cape',name:'Port Canaveral',place:'Cape Canaveral, Florida',lat:28.41,lon:-80.61,own:'Leased berths',role:'Home port of the East Coast droneships and arrival point for the Starship barge.',zoom:'coast'}
+];
+const HUBS={starbase:{name:'Starbase',lat:25.99,lon:-97.17,dx:-14,dy:-10,a:'end'},ctx:{name:'Central Texas',lat:30.8,lon:-97.4,dx:14,dy:6,a:'start'},la:{name:'Los Angeles',lat:33.85,lon:-118.27,dx:14,dy:22,a:'start'},vsfb:{name:'Vandenberg',lat:34.6,lon:-120.6,dx:10,dy:-14,a:'start'},redmond:{name:'Redmond',lat:47.67,lon:-122.12,dx:14,dy:6,a:'start'},cape:{name:'Space Coast',lat:28.5,lon:-80.6,dx:-14,dy:-12,a:'end'}};
+const BLDG={
+ starfactory:{name:'Starfactory',x:268,y:190,w:130,h:84,role:'Main factory: ship sections, nosecones and tiles.'},
+ mb1:{name:'Mega Bay 1',x:414,y:156,w:108,h:144,role:'Super Heavy booster stacking and outfitting.'},
+ mb2:{name:'Mega Bay 2',x:532,y:156,w:108,h:144,role:'Ship stacking and outfitting.'},
+ gigabay:{name:'Gigabay',x:650,y:140,w:96,h:160,role:'Newest and tallest bay: vehicle storage, rework and breakover for transport.'},
+ rocketgarden:{name:'Rocket garden',x:278,y:358,w:120,h:58,role:'Outdoor storage for test tanks and retired vehicles.'},
+ sanchez:{name:'Sanchez site',x:424,y:358,w:110,h:58,role:'Engine and fit-out work area.'},
+ masseys:{name:"Massey's",x:40,y:384,w:150,h:96,role:'Cryo proof tests and ship static fires.'},
+ pad1:{name:'Pad 1',x:784,y:196,w:70,h:70,role:'Original orbital pad and catch tower, rebuilt for V3.',pad:1},
+ pad2:{name:'Pad 2',x:836,y:290,w:70,h:70,role:'Second orbital pad; booster static fires and launches.',pad:1}
+};
+/* Building positions on the ground [lat, lon], lined up against satellite imagery */
+const SBPOS={starfactory:[25.9879,-97.186],mb2:[25.98742,-97.18847],mb1:[25.98639,-97.18891],gigabay:[25.98548,-97.18774],sanchez:[25.98468,-97.18901],rocketgarden:[25.98377,-97.18996],masseys:[25.96287,-97.21328],pad1:[25.99628,-97.15446],pad2:[25.99683,-97.15805]};
+const LEFT={mb2:'l',mb1:'lb',rocketgarden:'l',pad2:'l'};
+const BARGEPOS={port_brownsville:[25.952,-97.399],port_canaveral:[28.408,-80.595],turn_basin:[28.583,-80.651],gbfl:[28.51,-80.68]};
+const LOCNAME=Object.assign(Object.fromEntries(Object.entries(BLDG).map(([k,b])=>[k,b.name])),{ytml:'On the barge',gone:'Expended or lost',florida:'Florida',display:'On display'});
+
+let D=null,view='sat',ftype='all',dept='All';
+
+/* ---------- vehicle icon ---------- */
+/* ---------- build phases and vehicle graphic ---------- */
+const PHASES=[
+ ['stacking','Stacking','Rings and domes welded and stacked in the bay',15],
+ ['outfitting','Outfitting','Plumbing, wiring, avionics, flaps or grid fins, heat-shield tiles',35],
+ ['cryo','Cryo testing',"Pressure-tested with super-cold liquid nitrogen at Massey's",50],
+ ['engines','Engine install','Raptor engines fitted and checked',65],
+ ['static','Static fire','Engines fired while the vehicle is held down',80],
+ ['ready','Launch prep','Final checks, rollout and stacking at the pad',95],
+ ['flown','Flown','Launched',100]];
+const PI=Object.fromEntries(PHASES.map((p,i)=>[p[0],i]));
+function pct(v){const n=Number(v.progress);if(v.progress!=null&&v.progress!==''&&isFinite(n))return Math.max(0,Math.min(100,Math.round(n)));const i=PI[v.phase];return i==null?0:Math.round(((i?PHASES[i-1][3]:0)+PHASES[i][3])/2)}
+const phaseName=v=>PHASES[PI[v.phase]]?.[1]||'Unknown';
+const isHot=v=>!!v.flight&&v.phase!=='flown'&&v.loc!=='gone';
+const vname=v=>(v.type==='ship'?'Ship ':'Booster ')+String(v.id).replace(/^[SB]/,'');
+let UID=0;
+const SHIP='M11 196V86C11 68 15 57 20 50C25 57 29 68 29 86V196Z M11 75L4 87V101L11 98Z M29 75L36 87V101L29 98Z M11 156L3 173V193H11Z M29 156L37 173V193H29Z';
+const BOOST='M11 196V15H29V196Z M11 4H29V15H11Z M4 19H11V31H4Z M29 19H36V31H29Z M9 40H11V182H9Z M29 40H31V182H29Z';
+const fillY=v=>{const y0=v.type==='ship'?50:4;return 196-(196-y0)*pct(v)/100};
+function vg(v,h=64,attrs=''){
+ const id='vc'+(++UID),fy=fillY(v),p=pct(v),d=v.type==='ship'?SHIP:BOOST;
+ const rings=(v.type==='ship'?[110,130,150,170,186]:[40,60,80,100,120,140,160,180]).map(y=>`<path d="M11 ${y}H29"/>`).join('');
+ const extra=v.type==='ship'?'':'<path d="M13 7V12M17 7V12M21 7V12M25 7V12"/>';
+ return `<svg class="vg" viewBox="0 0 40 200" width="${(h*.2).toFixed(1)}" height="${h}" ${attrs} aria-hidden="true"><clipPath id="${id}"><rect x="0" y="${fy}" width="40" height="${200-fy}"/></clipPath><path d="${d}" fill="var(--unf)"/><path d="${d}" fill="url(#steelg)" clip-path="url(#${id})"/><g stroke="rgba(20,24,28,.28)" stroke-width="1">${rings}${extra}</g>${p<100?`<path d="M1 ${fy}H39" stroke="var(--acc)" stroke-width="3"/>`:''}<path d="${d}" fill="none" stroke="currentColor" stroke-width="${h<80?2.4:1.6}" stroke-linejoin="round"/></svg>`;
+}
+const vbtn=(v,h)=>`<button class="vbtn${isHot(v)?' hot':''}" data-veh="${esc(v.id)}" aria-label="${esc(vname(v))}, ${pct(v)}% complete, ${esc(phaseName(v))}">${vg(v,h)}<span>${esc(v.id)}</span></button>`;
+const vcard=(title,vs,pos,h=74)=>`<div class="vcard ${pos===true?'l':pos||'r'}">${esc(title)}${vs.length?`<div class="vrow">${vs.map(v=>vbtn(v,h)).join('')}</div>`:''}</div>`;
+function icon(v,x,y,s=1,lo=0){
+ const H=72*s,W=H*.2;
+ return `<g class="hit" tabindex="0" role="button" aria-label="${esc(vname(v))}, ${pct(v)}% complete" data-veh="${esc(v.id)}" style="color:${isHot(v)?'var(--acc)':'var(--ink)'}">${vg(v,H,`x="${x}" y="${y}"`)}<text x="${x+W/2}" y="${y+H+16*s+lo}" text-anchor="middle" font-size="${16*s}" fill="var(--ink)">${esc(v.id)}</text></g>`;
+}
+
+/* ---------- vehicle pop-up ---------- */
+function openV(id){
+ const v=D.vehicles.find(x=>x.id===id);if(!v)return;
+ const p=pct(v),i=PI[v.phase]??-1,flown=v.phase==='flown',H=300;
+ const steps=PHASES.map((ph,j)=>`<li class="${flown||j<i?'done':j===i?'now':''}"><b>${ph[1]}</b><span>${esc(ph[2])}</span></li>`).join('');
+ const hist=(v.history||[]).slice(0,8).map(h=>`<li><time>${fd(h.date)}</time><span>${esc(h.text)}</span></li>`).join('');
+ const bottom=((200-fillY(v))/200*H).toFixed(0);
+ $('#vd-body').innerHTML=`<div class="vdg"><div class="vfig${isHot(v)?' hot':''}">${vg(v,H)}${p<100?`<span class="vpct" style="bottom:${bottom}px">${p}%</span>`:''}</div>
+ <div><p class="small">${esc(v.type==='ship'?'Starship upper stage':'Super Heavy booster')} · ${esc(LOCNAME[v.loc]||v.loc)}</p><h2 id="vd-t">${esc(vname(v))}</h2>${v.flight?`<span class="tag" style="margin:0">${esc(v.flight)}</span>`:''}
+ <div class="meter" role="progressbar" aria-valuenow="${p}" aria-valuemin="0" aria-valuemax="100"><i style="width:${p}%"></i></div>
+ <p class="pc"><b>${p}% complete</b> · ${flown?'flown':`now in <b>${esc(phaseName(v))}</b>`}</p>
+ <p>${esc(v.status)}</p><p class="small">Last seen ${fd(v.date)} · ${link(v.src)}</p></div></div>
+ <h3>Build phases</h3><ol class="steps">${steps}</ol>
+ ${hist?`<h3>Latest events</h3><ul class="log">${hist}</ul>`:''}`;
+ const dlg=$('#vd');if(dlg.showModal){if(!dlg.open)dlg.showModal()}else dlg.setAttribute('open','');
+}
+$('#vd-x').addEventListener('click',()=>$('#vd').close());
+$('#vd').addEventListener('click',e=>{if(e.target.id==='vd')e.target.close()});
+const DEFS=`<defs><linearGradient id="steel" x1="0" x2="1"><stop offset="0" stop-color="#8d969e"/><stop offset=".45" stop-color="#eef1f3"/><stop offset="1" stop-color="#7f888f"/></linearGradient><pattern id="flats" width="14" height="14" patternUnits="userSpaceOnUse"><path d="M0 7h7" stroke="var(--water2)" stroke-width="1.5"/></pattern><marker id="arr" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--acc)"/></marker></defs>`;
+
+/* ---------- Starbase schematic ---------- */
+function starbase(){
+ const at=k=>D.vehicles.filter(v=>v.loc===k);
+ let s=`<svg viewBox="0 0 1000 620" role="img" aria-label="Starbase site plan with vehicle positions">${DEFS}
+ <rect width="1000" height="620" fill="var(--land)"/>
+ <path d="M0 0H700C640 60 560 110 430 118S120 120 0 104Z" fill="url(#flats)" opacity=".9"/>
+ <text x="40" y="60" font-size="22" fill="var(--mute)">South Bay tidal flats</text>
+ <path d="M960 0C944 160 952 330 938 470S950 590 946 620H1000V0Z" fill="var(--water)"/>
+ <path d="M940 0C926 160 934 330 920 470S932 590 928 620H948C952 590 940 470 940 470S962 160 960 0Z" fill="#efe6cc" opacity=".9"/>
+ <text x="985" y="250" font-size="20" fill="var(--mute)" transform="rotate(90 985 250)" text-anchor="middle">Gulf of Mexico</text>
+ <path d="M0 560C200 520 380 600 560 560S820 540 940 596V620H0Z" fill="var(--water)"/>
+ <text x="400" y="606" font-size="20" fill="var(--mute)">Rio Grande · Mexico beyond</text>
+ <path d="M0 330C300 326 600 322 930 300" stroke="var(--pave)" stroke-width="14" fill="none"/>
+ <path d="M0 330C300 326 600 322 930 300" stroke="var(--land)" stroke-width="1.5" stroke-dasharray="12 10" fill="none"/>
+ <text x="60" y="318" font-size="20" fill="var(--mute)">Highway 4</text>
+ <rect x="250" y="100" width="510" height="335" rx="10" fill="var(--land2)"/>
+ <text x="258" y="458" font-size="22" fill="var(--mute)">Production site</text>
+ <rect x="764" y="140" width="160" height="250" rx="10" fill="var(--land2)"/>
+ <text x="770" y="412" font-size="22" fill="var(--mute)">Launch site</text>
+ <path d="M30 470 h-20" stroke="var(--acc)" stroke-width="3" marker-end="url(#arr)"/>
+ <text x="36" y="520" font-size="20" fill="var(--mute)">Port of Brownsville 35 km west</text>`;
+ for(const [k,b] of Object.entries(BLDG)){
+  const vs=at(k);
+  s+=`<g class="hit" tabindex="0" role="button" data-b="${k}" aria-label="${esc(b.name)}, ${vs.length} vehicles">`;
+  if(b.pad){s+=`<circle class="bx" cx="${b.x+b.w/2}" cy="${b.y+b.h/2}" r="${b.w/2}" fill="var(--pave)" stroke="var(--bldg)" stroke-width="2"/><rect x="${b.x+b.w-14}" y="${b.y-34}" width="12" height="${b.h/2+34}" fill="var(--bldg)"/><circle cx="${b.x+b.w/2}" cy="${b.y+b.h/2}" r="12" fill="none" stroke="var(--ink)" stroke-width="3"/>`}
+  else s+=`<rect class="bx" x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" rx="4" fill="${k==='masseys'||k==='rocketgarden'||k==='sanchez'?'var(--pave)':'var(--bldg)'}" stroke="var(--bldg)" stroke-width="2"/>`;
+  if(k==='masseys')s+=`<rect x="${b.x+b.w-40}" y="${b.y+14}" width="26" height="26" fill="var(--bldg)"/><text x="${b.x+b.w-27}" y="${b.y+60}" text-anchor="middle" font-size="13" fill="var(--mute)">stand</text>`;
+  const ly=b.pad?b.y-44:b.y-10;
+  s+=`<text x="${b.x+(b.pad?b.w/2:0)}" y="${ly}" ${b.pad?'text-anchor="middle"':''} font-size="22" fill="var(--ink)">${esc(b.name)}</text></g>`;
+  const n=vs.length,gap=Math.min(34,(b.w-10)/Math.max(n,1));
+  vs.forEach((v,i)=>{const sc=n>3?1.05:1.3;s+=icon(v,b.x+8+i*Math.max(gap,15*sc+6),b.y+12,sc,n>2&&i%2?16:0)});
+ }
+ s+=`</svg>`;
+ return s;
+}
+
+/* ---------- Space Coast schematic ---------- */
+function coast(){
+ const b=D.barge,inFl=['port_canaveral','turn_basin','gbfl','lc39a'].includes(b.loc);
+ const pos={port_canaveral:[742,520],turn_basin:[540,250],gbfl:[452,350],lc39a:[770,150]}[b.loc];
+ const fl=D.vehicles.filter(v=>v.loc==='ytml'||v.loc==='florida');
+ const pin=(x,y,id,label,anchor='start',dx=12)=>`<g class="hit" tabindex="0" role="button" data-s="${id}"><circle class="bx" cx="${x}" cy="${y}" r="9" fill="var(--ink)" stroke="var(--bg)" stroke-width="3"/><text x="${x+(anchor==='end'?-dx:dx)}" y="${y+6}" text-anchor="${anchor}" font-size="18" fill="var(--ink)">${label}</text></g>`;
+ let s=`<svg viewBox="0 0 1000 620" role="img" aria-label="Space Coast schematic with SpaceX pads and the barge position">${DEFS}
+ <rect width="1000" height="620" fill="var(--water)"/>
+ <path d="M0 0H170C190 200 160 420 190 620H0Z" fill="var(--land)"/>
+ <path d="M250 0H700C690 120 640 260 650 380S610 560 600 620H250C270 420 230 200 250 0Z" fill="var(--land)"/>
+ <path d="M730 0H830C800 140 820 300 860 420S900 560 880 620H690C720 560 700 480 700 440S760 300 730 0Z" fill="var(--land)"/>
+ <text x="20" y="300" font-size="18" fill="var(--mute)">Mainland</text>
+ <text x="196" y="160" font-size="18" fill="var(--mute)" transform="rotate(-88 205 160)">Indian River</text>
+ <text x="666" y="420" font-size="18" fill="var(--mute)" transform="rotate(-84 676 420)">Banana River</text>
+ <text x="330" y="80" font-size="20" fill="var(--mute)">Merritt Island · Kennedy Space Center</text>
+ <text x="880" y="160" font-size="20" fill="var(--mute)" transform="rotate(80 890 160)">Atlantic Ocean</text>
+ <path d="M720 528H900" stroke="var(--water)" stroke-width="16"/>
+ <path d="M742 520C700 470 690 400 676 330S600 262 540 250" stroke="var(--acc)" stroke-width="3" stroke-dasharray="8 7" fill="none"/>
+ <rect x="510" y="200" width="44" height="40" fill="var(--bldg)"/><text x="508" y="192" font-size="16" fill="var(--mute)" text-anchor="end">VAB</text>
+ <text x="530" y="278" font-size="16" fill="var(--mute)">KSC Turn Basin</text>
+ ${pin(770,150,'lc39a','LC-39A','end')}
+ ${pin(800,330,'slc40','SLC-40','end')}
+ ${pin(812,392,'slc37','SLC-37','end')}
+ ${pin(452,350,'gbfl','Gigabay Florida','start')}
+ ${pin(742,520,'portcan','Port Canaveral','end',14)}`;
+ if(inFl&&pos){s+=`<g class="hit" tabindex="0" role="button" data-barge="1"><rect class="bx" x="${pos[0]-34}" y="${pos[1]-34}" width="68" height="22" rx="4" fill="var(--ink)" stroke="var(--acc)" stroke-width="2"/><rect x="${pos[0]-26}" y="${pos[1]-30}" width="52" height="10" rx="5" fill="url(#steel)"/><text x="${pos[0]}" y="${pos[1]-42}" text-anchor="middle" font-size="18" fill="var(--acc2)">YTML · ${esc(fl.map(v=>v.id).join(' '))}</text></g>`}
+ return s+`</svg>`;
+}
+
+/* ---------- US map ---------- */
+let US=null;
+const proj=d3.geoAlbersUsa().scale(1300).translate([487.5,305]);
+const ROUTE=[[-97.15,26.07],[-96.6,25.6],[-92,25.2],[-86,24.6],[-82.5,24.25],[-81,24.45],[-80.1,25.4],[-79.95,27],[-80.4,28.2],[-80.59,28.41]];
+function usmap(withSites=true){
+ if(!US)return `<p style="padding:20px">Loading the map…</p>`;
+ const path=d3.geoPath();
+ const states=topojson.feature(US,US.objects.states).features.map(f=>`<path d="${path(f)}"/>`).join('');
+ const route=d3.line()(ROUTE.map(p=>proj(p)).filter(Boolean));
+ const P=ROUTE.map(p=>proj(p)).filter(Boolean),X=P.map(p=>p[0]),Y=P.map(p=>p[1]);
+ const vb=withSites?'0 0 975 610':`${Math.min(...X)-90} ${Math.min(...Y)-70} ${Math.max(...X)-Math.min(...X)+130} ${Math.max(...Y)-Math.min(...Y)+120}`;
+ let s=`<svg viewBox="${vb}" role="img" aria-label="${withSites?'Map of SpaceX sites in the United States':'Barge route from Brownsville to Port Canaveral'}">${DEFS}<rect width="975" height="610" fill="var(--water)"/>
+ <rect x="-200" y="-200" width="1400" height="1000" fill="var(--water)"/><g fill="var(--land)" stroke="var(--land2)" stroke-width="1">${states}</g>
+ <path d="${route}" fill="none" stroke="var(--acc)" stroke-width="${withSites?2:3}" stroke-dasharray="6 6"/>`;
+ if(withSites)for(const [k,h] of Object.entries(HUBS)){const p=proj([h.lon,h.lat]);if(!p)continue;const n=SITES.filter(x=>x.hub===k).length;
+  s+=`<g class="hit" tabindex="0" role="button" data-hub="${k}" aria-label="${esc(h.name)}, ${n} sites"><circle class="bx" cx="${p[0]}" cy="${p[1]}" r="${k==='starbase'||k==='cape'?11:8}" fill="var(--ink)" stroke="var(--bg)" stroke-width="3"/><text x="${p[0]+h.dx}" y="${p[1]+h.dy}" text-anchor="${h.a}" font-size="24" fill="var(--ink)">${esc(h.name)} · ${n}</text></g>`}
+ const b=D.barge,bp=(b.lat&&b.lon)?proj([b.lon,b.lat]):null;
+ if(bp){s+=`<g class="hit" tabindex="0" role="button" data-barge="1"><rect class="bx" x="${bp[0]-18}" y="${bp[1]+10}" width="36" height="12" rx="3" fill="var(--acc)" stroke="var(--bg)" stroke-width="2"/><text x="${bp[0]-22}" y="${bp[1]+42}" text-anchor="end" font-size="18" fill="var(--acc2)">Barge YTML</text></g>`}
+ if(!withSites){const a=proj([-97.15,26.07]);s+=`<circle cx="${a[0]}" cy="${a[1]}" r="7" fill="var(--ink)"/><text x="${a[0]-10}" y="${a[1]+26}" text-anchor="end" font-size="20" fill="var(--ink)">Brownsville</text>`;if(bp)s+=`<text x="${bp[0]-14}" y="${bp[1]-14}" text-anchor="end" font-size="20" fill="var(--ink)">Port Canaveral</text>`}
+ return s+`</svg>`;
+}
+
+/* ---------- side panel ---------- */
+function vehRow(v){const hot=isHot(v);return `<li><button class="vrowb" data-veh="${esc(v.id)}"><span class="vmini${hot?' hot':''}">${vg(v,52)}</span><span><span class="vid">${esc(vname(v))}</span>${v.flight?`<span class="tag" style="${hot?'':'color:var(--mute)'}">${esc(v.flight)}</span>`:''}<br><span class="small">${pct(v)}% · ${esc(phaseName(v))} · seen ${fds(v.date)}</span><span class="mbar"><i style="width:${pct(v)}%"></i></span></span></button></li>`}
+function siteBlock(x){return `<li><b>${esc(x.name)}</b> <span class="small">${esc(x.place)}</span><br><span class="own">${esc(x.own)}</span><br>${esc(x.role)} ${view==='sat'?`<button class="chip" style="min-height:36px;padding:4px 12px" data-fly-site="${x.id}">Fly here</button> `:''}<a href="${gmap(x.lat,x.lon)}" target="_blank" rel="noopener">Google satellite view</a>${x.zoom&&view==='us'?` · <a href="#${x.zoom==='coast'?'space-coast':'starbase'}">Zoom in</a>`:''}</li>`}
+function panelDefault(){
+ const p=$('#panel');
+ if(view==='us'||view==='sat'){p.innerHTML=`<h2>All SpaceX sites</h2><p class="small">${SITES.length} sites. ${view==='sat'?'Zoom into Starbase to see which vehicle is in each bay and on each pad.':'Pick a dot on the map, or zoom into Starbase or the Space Coast.'}</p><ul class="vl">${SITES.map(siteBlock).join('')}</ul>`;return}
+ if(view==='coast'){p.innerHTML=`<h2>Space Coast</h2><p class="small">Florida pads and the barge's arrival route from Port Canaveral up the Banana River.</p><ul class="vl">${SITES.filter(x=>x.hub==='cape').map(siteBlock).join('')}</ul>`;return}
+ const live=Object.keys(BLDG).map(k=>({k,vs:D.vehicles.filter(v=>v.loc===k)}));
+ p.innerHTML=`<h2>Starbase now</h2><p class="small">Tap a building, pad or vehicle. Red outline means assigned to the next flights.</p>${live.map(({k,vs})=>`<h3><a href="#starbase" data-b="${k}">${esc(BLDG[k].name)}</a> <span class="small">${vs.length?vs.length+' vehicle'+(vs.length>1?'s':''):''}</span></h3>${vs.length?`<ul class="vl">${vs.map(vehRow).join('')}</ul>`:`<p class="small">${esc(D.spots?.[k]||'Empty in latest reports.')}</p>`}`).join('')}`;
+}
+function showB(k){const b=BLDG[k],vs=D.vehicles.filter(v=>v.loc===k);$('#panel').innerHTML=`<h2>${esc(b.name)}</h2><p>${esc(b.role)}</p>${vs.length?`<ul class="vl">${vs.map(vehRow).join('')}</ul>`:`<p class="small">${esc(D.spots?.[k]||'No vehicles in latest reports.')}</p>`}<p><button class="chip" data-back="1">All of Starbase</button></p>`}
+function showV(id){const v=D.vehicles.find(x=>x.id===id);if(!v)return;$('#panel').innerHTML=`<h2>${esc(v.type==='ship'?'Ship ':'Booster ')}${esc(v.id.slice(1))}</h2><span class="own">${esc(LOCNAME[v.loc]||v.loc)}</span>${v.flight?`<span class="tag">${esc(v.flight)}</span>`:''}<p>${esc(v.status)}</p><p class="small">Last seen ${fd(v.date)} · ${link(v.src)}</p><p><button class="chip" data-back="1">Back</button></p>`}
+function showHub(k){const xs=SITES.filter(x=>x.hub===k);const z=xs.find(x=>x.zoom);$('#panel').innerHTML=`<h2>${esc(HUBS[k].name)}</h2>${z?`<p><a class="chip" style="display:inline-block;text-decoration:none;color:inherit" href="#${z.zoom==='coast'?'space-coast':'starbase'}">Zoom in</a></p>`:''}<ul class="vl">${xs.map(siteBlock).join('')}</ul><p><button class="chip" data-back="1">All sites</button></p>`}
+function showS(id){const x=SITES.find(s=>s.id===id);$('#panel').innerHTML=`<ul class="vl">${siteBlock(x)}</ul><p><button class="chip" data-back="1">Back</button></p>`}
+function showBarge(){const b=D.barge;$('#panel').innerHTML=`<h2>${esc(b.name)}</h2><p>${esc(b.where)}</p><p><b>Cargo:</b> ${esc(b.cargo)}</p><p class="small">As of ${fd(b.date)} · ${link(b.src)}</p><p><a href="#barge">Full barge tracker</a></p>`}
+
+/* ---------- map view ---------- */
+/* ---------- satellite map ---------- */
+let LM=null,LG={},satChosen=false,satFailed=false;
+const FLY=[['all','All sites'],['factory','Starbase factory'],['pads','Starbase pads'],['masseys',"Massey's"],['cape','Space Coast'],['vsfb','Vandenberg'],['la','Los Angeles'],['ctx','Central Texas'],['redmond','Redmond']];
+function flyTo(k){
+ if(!LM)return;
+ if(k==='all')return LM.flyToBounds(SITES.map(x=>[x.lat,x.lon]),{padding:[30,30],duration:1.2});
+ if(k==='starbase'||k==='factory')return LM.flyTo([25.9862,-97.1875],17,{duration:1.8});
+ if(k==='pads')return LM.flyTo([25.9966,-97.1563],17,{duration:1.8});
+ if(k==='masseys')return LM.flyTo(SBPOS.masseys,17,{duration:1.8});
+ const pts=SITES.filter(x=>x.hub===k).map(x=>[x.lat,x.lon]);
+ if(pts.length===1)LM.flyTo(pts[0],15,{duration:1.6});else LM.flyToBounds(pts,{padding:[60,60],maxZoom:15,duration:1.6});
+}
+function satLayers(){
+ for(const g of Object.values(LG))g.remove();
+ LG={hubs:L.layerGroup(),sites:L.layerGroup(),sb:L.layerGroup(),sbv:L.layerGroup(),barge:L.layerGroup()};
+ const dot=(ll,r,hot)=>L.circleMarker(ll,{radius:r,color:'#fff',weight:2,fillColor:hot?'#e5381b':'#0d1117',fillOpacity:1});
+ for(const [k,h] of Object.entries(HUBS)){const n=SITES.filter(x=>x.hub===k).length;
+  dot([h.lat,h.lon],9).bindTooltip(`${esc(h.name)} · ${n}`,{permanent:true,direction:k==='vsfb'?'left':'right',offset:[k==='vsfb'?-8:8,0],className:'lbl lblbig'}).on('click',()=>{showHub(k);flyTo(k)}).addTo(LG.hubs)}
+ for(const x of SITES){if(x.id==='masseys')continue;
+  dot([x.lat,x.lon],7).bindTooltip(esc(x.name),{permanent:true,direction:'right',offset:[8,0],className:'lbl'}).on('click',()=>showS(x.id)).addTo(LG.sites)}
+ for(const [k,ll] of Object.entries(SBPOS)){const vs=D.vehicles.filter(v=>v.loc===k);const hot=vs.some(isHot);
+  dot(ll,8,hot).bindTooltip(`${esc(BLDG[k].name)}${vs.length?` · ${vs.length} vehicle${vs.length>1?'s':''}`:''}`,{permanent:true,direction:LEFT[k]?'left':'right',offset:[LEFT[k]?-8:8,0],className:'lbl'+(hot?' hot':'')}).on('click',()=>showB(k)).addTo(LG.sb);
+  dot(ll,6,hot).on('click',()=>showB(k)).addTo(LG.sbv);
+  L.marker(ll,{icon:L.divIcon({className:'vwrap',iconSize:[0,0],html:vcard(BLDG[k].name,vs,LEFT[k])}),keyboard:false}).addTo(LG.sbv)}
+ const b=D.barge,bll=(b.lat&&b.lon)?[b.lat,b.lon]:BARGEPOS[b.loc];
+ if(bll){const fl=D.vehicles.filter(v=>v.loc==='ytml').map(v=>v.id).join(' ');
+  L.marker(bll,{icon:L.divIcon({className:'bargeic',iconSize:[26,12]}),keyboard:true,title:'Barge'}).on('click',showBarge).addTo(LG.barge);
+  L.marker(bll,{icon:L.divIcon({className:'vwrap',iconSize:[0,0],html:vcard('Barge YTML',D.vehicles.filter(v=>v.loc==='ytml'),'l',48)}),keyboard:false}).addTo(LG.barge);
+  L.polyline(ROUTE.map(p=>[p[1],p[0]]),{color:'#e5381b',weight:2,dashArray:'6 6'}).addTo(LG.barge)}
+ LG.barge.addTo(LM);zoomLayers();
+}
+function zoomLayers(){
+ const z=LM.getZoom();
+ const want={hubs:z<7,sites:z>=7&&z<15,sb:z>=15&&z<17,sbv:z>=17};
+ for(const k in want)want[k]?LG[k].addTo(LM):LG[k].remove();
+}
+function sat(){
+ if(!window.L||satFailed){$('#satmsg').hidden=false;return}
+ if(LM){LM.invalidateSize();return}
+ $('#fly').innerHTML=FLY.map(([k,n])=>`<button class="chip" id="fly-${k}" data-fly="${k}">${n}</button>`).join('');
+ LM=L.map('sat',{worldCopyJump:true,zoomSnap:.5}).setView([33,-98],4);
+ let ok=0;
+ const img=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Imagery © Esri, Maxar, Earthstar Geographics'}).on('tileload',()=>{ok++;$('#satmsg').hidden=true}).addTo(LM);
+ L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,opacity:.85}).addTo(LM);
+ setTimeout(()=>{if(ok)return;satFailed=true;if(!satChosen&&view==='sat'){view='us';drawMap()}else $('#satmsg').hidden=false},6000);
+ LM.on('zoomend',zoomLayers);
+ satLayers();
+ LM.fitBounds(SITES.map(x=>[x.lat,x.lon]),{padding:[30,30]});
+ window.satMap=LM;
+}
+function drawMap(){
+ const isSat=view==='sat';$('#satwrap').hidden=!isSat;$('#stage').hidden=isSat;
+ if(isSat)sat();else $('#stage').innerHTML=view==='starbase'?starbase():view==='coast'?coast():usmap(true);
+ for(const b of document.querySelectorAll('.seg button'))b.setAttribute('aria-pressed',b.dataset.v===view);
+ $('#mapnote').textContent=view==='sat'?'Zoom into Starbase to see each vehicle in its building. Graphics fill from the bottom as a vehicle nears completion; click one for its progress. Imagery may be months old.':view==='us'?'Dots group nearby sites; the number is how many. Dashed red line: the barge route from Texas to Florida.':view==='starbase'?'Schematic site plan, not to scale. Vehicles fill from the bottom as they near completion; click one for its progress.':'Schematic, not to scale. Dashed red line: barge route from Port Canaveral to the KSC Turn Basin.';
+ panelDefault();
+}
+
+/* ---------- fleet ---------- */
+function fleet(){
+ const order=['mb1','mb2','gigabay','masseys','pad1','pad2','rocketgarden','sanchez','starfactory','ytml','florida','display','gone'];
+ const cnt={};D.vehicles.forEach(v=>cnt[v.loc]=(cnt[v.loc]||0)+1);
+ const max=Math.max(...Object.values(cnt));
+ $('#bars').innerHTML=order.filter(k=>cnt[k]).map(k=>`<div class="bar ${k==='ytml'?'hot':''}"><span>${esc(LOCNAME[k]||k)}</span><i style="width:${cnt[k]/max*100}%"></i><b>${cnt[k]}</b></div>`).join('');
+ for(const b of document.querySelectorAll('#s-fleet .chip'))b.setAttribute('aria-pressed',b.dataset.t===ftype);
+ const vs=D.vehicles.filter(v=>ftype==='all'||v.type===ftype).sort((a,b)=>order.indexOf(a.loc)-order.indexOf(b.loc));
+ const pc=v=>`<button class="pcard${isHot(v)?' hot':''}" data-veh="${esc(v.id)}">${vg(v,150)}<b>${esc(v.id)}</b><span class="pp">${pct(v)}%</span><span>${esc(phaseName(v))}</span><span>${esc(LOCNAME[v.loc]||v.loc)}</span></button>`;
+ const act=D.vehicles.filter(v=>v.loc!=='gone').sort((a,b)=>pct(a)-pct(b));
+ $('#pline').innerHTML=[['ship','Ships'],['booster','Boosters']].map(([t,n])=>{const xs=act.filter(v=>v.type===t);return xs.length?`<div><h3>${n} on the ground</h3><div class="prow">${xs.map(pc).join('')}</div></div>`:''}).join('');
+ $('#ftable').innerHTML=vs.map(v=>`<tr><td><button class="vbtn${isHot(v)?' hot':''}" data-veh="${esc(v.id)}" style="grid-auto-flow:column;gap:8px;align-items:center;font-size:20px">${vg(v,40)}${esc(v.id)}</button></td><td>${esc(LOCNAME[v.loc]||v.loc)}${v.flight?`<br><span class="small">${esc(v.flight)}</span>`:''}</td><td>${esc(phaseName(v))} · ${pct(v)}%<span class="mbar"><i style="width:${pct(v)}%"></i></span></td><td>${esc(v.status)} ${link(v.src)}</td><td style="white-space:nowrap">${fds(v.date)}</td></tr>`).join('');
+}
+
+/* ---------- barge ---------- */
+function barge(){
+ const b=D.barge;
+ $('#b-name').textContent=b.name;
+ $('#b-where').textContent=b.where;
+ const cg=D.vehicles.filter(v=>v.loc==='ytml');
+ $('#b-big').innerHTML=`<div><b>${fds(b.date)}</b>last reported</div><div><b>${esc((b.cargo.match(/Booster \d+|Ship \d+/)||['Empty'])[0])}</b>${esc(b.cargo)}${cg.length?`<div style="display:flex;gap:10px;margin-top:8px">${cg.map(v=>vbtn(v,90)).join('')}</div>`:''}</div><div style="grid-column:1/-1"><span class="small">Next</span><br>${esc(b.next)} ${link(b.src)}</div>`;
+ $('#b-log').innerHTML=b.log.map(l=>`<li><time>${fd(l.date)}</time><span>${esc(l.text)}</span></li>`).join('');
+ $('#b-facts').innerHTML=b.facts.map(f=>`<li>${esc(f)}</li>`).join('');
+ $('#b-map').innerHTML=usmap(false);
+}
+
+/* ---------- news ---------- */
+function news(){
+ const ds=['All',...new Set(D.news.map(n=>n.dept))];
+ $('#nf').innerHTML=ds.map(d=>`<button class="chip" id="nd-${esc(d.toLowerCase())}" data-d="${esc(d)}" aria-pressed="${d===dept}">${esc(d)}</button>`).join('');
+ const q=$('#q').value.trim().toLowerCase();
+ const xs=D.news.filter(n=>(dept==='All'||n.dept===dept)&&(!q||(n.title+' '+n.text).toLowerCase().includes(q)));
+ $('#nlist').innerHTML=xs.length?xs.map(n=>`<li><time>${fd(n.date)}</time><div><span class="dept">${esc(n.dept)}</span><h3>${esc(n.title)}</h3><p>${esc(n.text)}</p>${link(n.src)}</div></li>`).join(''):`<li><span></span><p>No stories match.</p></li>`;
+ $('#up').innerHTML=D.upcoming.map(u=>`<li><b>${esc(u.when||fds(u.date))}</b>${esc(u.label)}<br><span class="dept">${esc(u.dept)}</span></li>`).join('');
+}
+function depts(){$('#depts').innerHTML=D.departments.map(d=>`<article class="dc"><h2>${esc(d.name)}</h2><p class="st">${esc(d.status)}</p><ul>${d.points.map(p=>`<li>${esc(p)}</li>`).join('')}</ul></article>`).join('')}
+
+/* ---------- routing ---------- */
+const TABS={map:'map',satellite:'map',starbase:'map',fleet:'fleet',barge:'barge',news:'news',departments:'departments','space-coast':'map'};
+function route(){
+ const h=location.hash.slice(1)||'map',t=TABS[h]||'map';
+ if(h==='starbase')view='starbase';else if(h==='space-coast')view='coast';else if(h==='satellite'){view='sat';satChosen=true}else if(h==='map'&&!route.seen)view='sat';
+ route.seen=1;
+ for(const s of document.querySelectorAll('main section'))s.classList.toggle('on',s.id==='s-'+t);
+ for(const a of document.querySelectorAll('nav a'))a.getAttribute('href')==='#'+t?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');
+ if(D&&t==='map')drawMap();
+}
+addEventListener('hashchange',route);
+
+document.addEventListener('click',e=>{
+ const t=e.target.closest('[data-fly],[data-fly-site],[data-v],[data-b],[data-veh],[data-hub],[data-s],[data-barge],[data-back],[data-t],[data-d]');if(!t)return;
+ const d=t.dataset;
+ if(d.fly){flyTo(d.fly)}
+ else if(d.flySite){const x=SITES.find(s=>s.id===d.flySite);if(x&&LM)x.id==='starbase'?flyTo('factory'):x.id==='masseys'?flyTo('masseys'):LM.flyTo([x.lat,x.lon],15,{duration:1.6})}
+ else if(d.v){view=d.v;if(view==='sat')satChosen=true;history.replaceState(null,'',{us:'#map',coast:'#space-coast',starbase:'#starbase',sat:'#satellite'}[view]);drawMap()}
+ else if(d.veh){openV(d.veh)}
+ else if(d.b){e.preventDefault();if(view==='sat'&&LM&&SBPOS[d.b])LM.flyTo(SBPOS[d.b],17,{duration:1.2});else if(view!=='starbase'){view='starbase';drawMap()}showB(d.b)}
+ else if(d.hub){showHub(d.hub)}
+ else if(d.s){showS(d.s)}
+ else if(d.barge){showBarge()}
+ else if(d.back){panelDefault()}
+ else if(d.t){ftype=d.t;fleet()}
+ else if(d.d){dept=d.d;news()}
+});
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('g.hit')){e.preventDefault();e.target.dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
+$('#q').addEventListener('input',()=>news());
+
+function header(){
+ const u=new Date(D.updated),mins=Math.round((Date.now()-u)/6e4);
+ const ago=isNaN(mins)?'':mins<60?`${Math.max(mins,0)} min ago`:mins<1440?`${Math.round(mins/60)} h ago`:`${Math.round(mins/1440)} days ago`;
+ $('#stamp').textContent=`Updated ${isNaN(u)?esc(D.updated):u.toLocaleString([], {day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})}${ago?' · '+ago:''}`;
+ const n=D.nextFlight;$('#next').innerHTML=n?`<span>Next up</span><b>${esc(n.name)}</b><span>${esc(n.vehicles)} · ${esc(n.target)}</span>`:'';
+}
+
+async function boot(){
+ try{const r=await fetch('data.json',{cache:'no-store'});D=await r.json()}catch(err){$('#stamp').textContent='Could not load the latest data.';return}
+ header();fleet();barge();news();depts();route();
+ try{const r=await fetch('geo/states-albers-10m.json');US=await r.json();if(view==='us')$('#stage').innerHTML=usmap(true);barge()}catch(err){}
+}
+boot();
+}
+</script>
+</body>
+</html>
