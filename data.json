@@ -1,12 +1,12 @@
 {
- "updated": "2026-12-12T22:45:00-05:00",
- "updatedNote": "Departments regrouped into Rockets, Starlink, AI, Terafab, Moon and Mars, and Company; AI and Terafab news added.",
+ "updated": "2026-12-12T23:15:00-05:00",
+ "updatedNote": "No new sightings this hour; Flight 16 hazard window 16-22 Dec added.",
  "nextFlight": {
   "name": "Starship Flight 16",
   "vehicles": "Ship 43 + Booster 23",
   "site": "Starbase Pad 2",
   "target": "No earlier than 16-20 Dec 2026 (unofficial)",
-  "note": "Goals reported: catch both stages, deploy Starlink V3 satellites."
+  "note": "Goals reported: catch both stages, deploy Starlink V3 satellites. A Boca Chica aviation notice lists daily hazard periods 16-22 Dec."
  },
  "vehicles": [
   {
