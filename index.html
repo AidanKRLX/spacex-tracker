@@ -457,7 +457,7 @@ let LM=null,LG={},satChosen=false,satFailed=false;
 const FLY=[['all','All sites'],['factory','Starbase factory'],['pads','Starbase pads'],['masseys',"Massey's"],['cape','Space Coast'],['vsfb','Vandenberg'],['la','Los Angeles'],['ctx','Central Texas'],['redmond','Redmond']];
 function flyTo(k){
  if(!LM)return;
- if(k==='all')return LM.flyToBounds(SITES.map(x=>[x.lat,x.lon]),{padding:[30,30],duration:1.2});
+ if(k==='all')return LM.flyToBounds(SITES.map(x=>[x.lat,x.lon]),{paddingTopLeft:[120,30],paddingBottomRight:[30,30],duration:1.2});
  if(k==='starbase'||k==='factory')return LM.flyTo([25.9862,-97.1875],17,{duration:1.8});
  if(k==='pads')return LM.flyTo([25.9966,-97.1563],17,{duration:1.8});
  if(k==='masseys')return LM.flyTo(SBPOS.masseys,17,{duration:1.8});
@@ -499,7 +499,7 @@ function sat(){
  setTimeout(()=>{if(ok)return;satFailed=true;if(!satChosen&&view==='sat'){view='us';drawMap()}else $('#satmsg').hidden=false},6000);
  LM.on('zoomend',zoomLayers);
  satLayers();
- LM.fitBounds(SITES.map(x=>[x.lat,x.lon]),{padding:[30,30]});
+ LM.fitBounds(SITES.map(x=>[x.lat,x.lon]),{paddingTopLeft:[120,30],paddingBottomRight:[30,30]});
  window.satMap=LM;
 }
 function drawMap(){
