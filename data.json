@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-12T21:30:00-06:00",
- "updatedNote": "First build. Positions from Starbase watcher logs, press and public X posts up to 12 Dec 2026.",
+ "updated": "2026-12-12T22:45:00-05:00",
+ "updatedNote": "Departments regrouped into Rockets, Starlink, AI, Terafab, Moon and Mars, and Company; AI and Terafab news added.",
  "nextFlight": {
   "name": "Starship Flight 16",
   "vehicles": "Ship 43 + Booster 23",
@@ -355,35 +355,42 @@
  "news": [
   {
    "date": "2026-12-12",
-   "dept": "Starship",
+   "dept": "Rockets",
    "title": "Booster 24 reaches Florida aboard You'll Thank Me Later",
    "text": "The first Super Heavy for a Florida launch arrived at Port Canaveral. Engines go in at KSC, then ground tests at LC-39A ahead of a launch targeted for January 2027.",
    "src": "https://teslanorth.com/2026/12/12/spacex-starship-booster-arrives-florida/"
   },
   {
    "date": "2026-12-12",
-   "dept": "Starship",
+   "dept": "Rockets",
    "title": "Booster 23 back in Mega Bay 1 after its static fire",
    "text": "The Flight 16 booster was lifted off the Pad 2 mount and rolled back to the production site.",
    "src": "https://starshipdesk.com/strips/"
   },
   {
+   "date": "2026-12-12",
+   "dept": "Terafab",
+   "title": "Terafab and TSMC court Samsung's Texas chip engineers",
+   "text": "Reports say Terafab is offering large pay packages to engineers at Samsung's Taylor, Texas fab as it staffs up; neither company has confirmed the offers.",
+   "src": "https://www.tomshardware.com/tech-industry/manufacturing/elon-musks-terafab-and-tsmc-move-to-poach-chip-engineers-from-samsungs-texas-operations-usd200-000-pay-offers-and-stock-options-threaten-taylor-fabs-2027-2nm-ramp"
+  },
+  {
    "date": "2026-12-11",
-   "dept": "Starship",
+   "dept": "Rockets",
    "title": "Booster 23 static fire on Pad 2",
    "text": "The Flight 16 booster fired its engines a day after a postponement. Reports differ on whether it ran the full duration.",
    "src": "https://starshipdesk.com/strips/"
   },
   {
    "date": "2026-12-11",
-   "dept": "Falcon",
+   "dept": "Rockets",
    "title": "Falcon 9 launches NROL-53 from Vandenberg",
    "text": "A classified reconnaissance satellite launched after a 10 Dec scrub caused by a boat in the keep-out zone.",
    "src": "https://starlust.org/watch-spacexs-flight-17-starship-booster-begins-its-journey-to-kennedy-space-center-in-florida/"
   },
   {
    "date": "2026-12-11",
-   "dept": "Facilities",
+   "dept": "Rockets",
    "title": "Texas moves toward selling Boca Chica park land to SpaceX",
    "text": "Parks commissioners told staff to gather public input on selling about 1,300 acres around the Starbase launch site. No sale is approved yet.",
    "src": "https://www.tpr.org/environment/2026-12-11/texas-takes-step-toward-sale-of-state-park-land-to-spacex"
@@ -403,11 +410,25 @@
    "src": "https://starlust.org/space-weekly-recap-december-5-december-11-2026-key-stories-you-may-have-missed"
   },
   {
+   "date": "2026-12-11",
+   "dept": "AI",
+   "title": "64-foot noise wall planned at Southaven power plant",
+   "text": "SpaceXAI plans a wall around the Stanton Road gas plant that powers Colossus 2 after neighbour complaints and lawsuits; Southaven's mayor expects it by late January.",
+   "src": "https://teslanorth.com/2026/12/11/spacex-colossus-southaven-noise-wall/"
+  },
+  {
    "date": "2026-12-09",
-   "dept": "Starship",
+   "dept": "Rockets",
    "title": "Booster 23 rolls to Pad 2; deluge damage found",
    "text": "Watchers saw the Flight 16 booster reach the pad while deluge testing turned up damaged piping.",
    "src": "https://spacejunkie.hu/starship-hirfolyam-starbase-es-kennedy-urkozpont-2026-juliustol/"
+  },
+  {
+   "date": "2026-12-09",
+   "dept": "AI",
+   "title": "SpaceX disputes Colossus 2 pollution estimates",
+   "text": "The company rejected a satellite-based study of nitrogen emissions near the Southaven plant and says local air monitoring meets EPA standards.",
+   "src": "https://teslanorth.com/2026/12/09/spacex-colossus-2-pollution-study-response/"
   },
   {
    "date": "2026-12-07",
@@ -418,38 +439,87 @@
   },
   {
    "date": "2026-12-07",
-   "dept": "Starship",
+   "dept": "Rockets",
    "title": "Ship 43 returns to Mega Bay 2",
    "text": "The Flight 16 ship rolled back from Massey's after its static fires.",
    "src": "https://spacejunkie.hu/starship-hirfolyam-starbase-es-kennedy-urkozpont-2026-juliustol/"
   },
   {
    "date": "2026-12-06",
-   "dept": "Starship",
+   "dept": "Rockets",
    "title": "Booster 24 leaves the Gigabay for Florida",
    "text": "Laid horizontal and moved to the Port of Brownsville for the barge trip to Kennedy Space Center.",
    "src": "https://starlust.org/watch-spacexs-flight-17-starship-booster-begins-its-journey-to-kennedy-space-center-in-florida/"
   },
   {
    "date": "2026-12-05",
-   "dept": "Starship",
+   "dept": "Rockets",
    "title": "Ship 43 completes Flight 16 static fires",
    "text": "A single-engine deorbit-burn test was followed hours later by a full six-engine firing at Massey's.",
    "src": "https://starlust.org/spacex-conducts-starships-static-fire-test-for-flight-16-prepares-flight-17-booster-for-transport-to-florida/"
   },
   {
+   "date": "2026-12-05",
+   "dept": "AI",
+   "title": "Musk tours the Colossus sites and Southaven power plant",
+   "text": "Elon Musk visited both Colossus data centers near Memphis and a former Duke Energy site in Southaven, Mississippi.",
+   "src": "https://teslanorth.com/2026/12/05/spacex-colossus-musk-duke-southaven-tour/"
+  },
+  {
    "date": "2026-12-04",
-   "dept": "Falcon",
+   "dept": "Rockets",
    "title": "Falcon 9 lifts radar satellites for MDA and ICEYE",
    "text": "Five satellites launched from Florida, four of them Earth-observation radar craft.",
    "src": "https://www.space.com/space-exploration/launches-spacecraft/spacex-launches-4-earth-observing-radar-satellites-and-1-mystery-spacecraft-to-orbit-from-florida-video"
   },
   {
+   "date": "2026-12-03",
+   "dept": "Terafab",
+   "title": "Terafab's first EUV scanner slips to early 2027",
+   "text": "ASML's first extreme ultraviolet machine for Terafab is now expected in early 2027 because the test line that will house it is not ready.",
+   "src": "https://www.automotiveworld.com/news/terafab-falls-behind-as-asml-delays-first-euv-delivery/"
+  },
+  {
+   "date": "2026-12-03",
+   "dept": "Terafab",
+   "title": "First Terafab test chip targeted around June 2027",
+   "text": "Tesla said machinery will be commissioned at the Giga Texas research fab in the first half of 2027, with volume production still aimed at late 2028.",
+   "src": "https://finance.yahoo.com/markets/stocks/articles/tesla-says-terafab-produce-1-130226764.html"
+  },
+  {
+   "date": "2026-12-03",
+   "dept": "Starlink",
+   "title": "Starlink reports 13.6 million customers",
+   "text": "SpaceX's third-quarter report put Starlink at 13.6 million consumer subscribers at the end of September, after adding 1.6 million in the quarter.",
+   "src": "https://www.advanced-television.com/2026/12/03/starlink-reports-13-6m-customers/"
+  },
+  {
+   "date": "2026-11-25",
+   "dept": "Terafab",
+   "title": "Terafab's footprint comes into view along Highway 30",
+   "text": "Construction traffic and site work around the Grimes County plant are now visible from State Highway 30.",
+   "src": "https://www.kbtx.com/2026/11/25/terafabs-growing-footprint-comes-into-view-along-highway-30/"
+  },
+  {
    "date": "2026-11-13",
-   "dept": "Starship",
+   "dept": "Rockets",
    "title": "Flight 15: Ship 42 caught by the tower",
    "text": "A 22.5-hour mission deployed 26 Starlink V3 satellites and ended in the first upper-stage catch. Booster 22 missed its catch and went into the Gulf.",
    "src": "https://starshipdesk.com/strips/"
+  },
+  {
+   "date": "2026-11-11",
+   "dept": "Terafab",
+   "title": "Terafab land holdings top 10,000 acres",
+   "text": "The company behind the Grimes County plant now holds more than 70 property accounts totalling over 10,000 acres.",
+   "src": "https://www.kbtx.com/2026/11/11/terafab-land-holdings-top-10000-acres-spacex-challenges-release-records-requested-by-kbtx/"
+  },
+  {
+   "date": "2026-11-06",
+   "dept": "AI",
+   "title": "Two more SpaceXAI data centers under way in Southaven",
+   "text": "Musk said SpaceXAI is building two more data centers in Southaven, next to Colossus 2 across the state line from Memphis.",
+   "src": "https://www.wsmv.com/2026/11/06/spacexai-build-2-more-ai-data-centers-southaven/"
   }
  ],
  "upcoming": [
@@ -457,71 +527,89 @@
    "date": "2026-12-16",
    "when": "16-20 Dec",
    "label": "Starship Flight 16 from Starbase (unofficial)",
-   "dept": "Starship"
+   "dept": "Rockets"
   },
   {
    "date": "2026-12-19",
    "when": "19 Dec",
    "label": "Falcon 9, Amazon Leo LF-04 (24 satellites)",
-   "dept": "Falcon"
+   "dept": "Rockets"
   },
   {
    "date": "2027-01-01",
    "when": "Jan 2027",
    "label": "Starship Flight 17, first Florida launch from LC-39A (target)",
-   "dept": "Starship"
+   "dept": "Rockets"
+  },
+  {
+   "date": "2027-01-31",
+   "when": "Late Jan 2027",
+   "label": "Southaven noise wall around the Colossus power plant expected (mayor's estimate)",
+   "dept": "AI"
+  },
+  {
+   "date": "2027-06-30",
+   "when": "Jun 2027",
+   "label": "First Terafab test chip at the Giga Texas research fab (target)",
+   "dept": "Terafab"
+  },
+  {
+   "date": "2028-12-31",
+   "when": "Late 2028",
+   "label": "Terafab volume production in Grimes County (target)",
+   "dept": "Terafab"
   }
  ],
  "departments": [
   {
-   "name": "Starship",
-   "status": "Flight 16 vehicles tested; Florida operations starting",
+   "name": "Rockets",
+   "status": "Flight 16 vehicles ready; first Florida Starship flight being prepared",
    "points": [
     "Flight 15 (13 Nov) achieved the first upper-stage tower catch",
-    "Ship 43 and Booster 23 both static fired for Flight 16",
-    "Booster 24 in Florida for Flight 17 from LC-39A",
-    "Five ships and three boosters in build or outfitting at Starbase"
-   ]
-  },
-  {
-   "name": "Falcon",
-   "status": "Steady launches from both coasts",
-   "points": [
-    "NROL-53 from Vandenberg on 11 Dec",
-    "Radar satellites for MDA and ICEYE on 4 Dec",
-    "Amazon Leo LF-04 scheduled 19 Dec"
-   ]
-  },
-  {
-   "name": "Dragon",
-   "status": "No new Dragon flights found this week",
-   "points": [
-    "The next update will add crew and cargo missions as they are announced"
-   ]
-  },
-  {
-   "name": "Starlink",
-   "status": "Expanding into direct-to-phone service",
-   "points": [
-    "Agreement to buy 800 MHz low-band spectrum for Starlink Mobile",
-    "Starlink V3 satellites now launching on Starship"
-   ]
-  },
-  {
-   "name": "Propulsion",
-   "status": "Raptor installation moves to Florida",
-   "points": [
-    "Booster 24 shipped without engines; Raptors fitted at KSC",
+    "Ship 43 and Booster 23 both static fired for Flight 16, targeted 16-20 Dec (unofficial)",
+    "Booster 24 in Florida for Flight 17 from LC-39A; Raptors fitted at Gigabay Florida",
+    "Falcon 9 flew NROL-53 from Vandenberg on 11 Dec; Amazon Leo LF-04 set for 19 Dec",
     "Raptor and Merlin testing continues at McGregor"
    ]
   },
   {
-   "name": "Facilities",
-   "status": "Starbase growing; Florida Gigabay ready",
+   "name": "Starlink",
+   "status": "13.6 million customers at the end of September",
    "points": [
-    "Proposed purchase of about 1,300 acres of Boca Chica State Park land",
-    "Gigabay Florida reported complete; LC-39A Starship pad waiting",
-    "Supercompute facility planned on SpaceX land near the Port of Brownsville"
+    "Added 1.6 million consumer subscribers in the third quarter",
+    "Agreement to buy 800 MHz low-band spectrum for Starlink Mobile",
+    "V3 satellites now launching on Starship"
+   ]
+  },
+  {
+   "name": "AI",
+   "status": "Colossus 2 on the TVA grid; two more Southaven data centers under way",
+   "points": [
+    "SpaceX bought xAI in February 2026; Grok and X are now part of SpaceXAI",
+    "Colossus 2 connected to the TVA power grid in early December; its own Southaven gas plant is designed for about 1.2 GW",
+    "64-foot noise wall planned around the Stanton Road power plant after resident lawsuits",
+    "Colossus capacity is rented to outside AI companies",
+    "Starmind AI satellites: first launch targeted for late 2027 (Musk's target)"
+   ]
+  },
+  {
+   "name": "Terafab",
+   "status": "Site work in Grimes County; first test chip targeted around June 2027",
+   "points": [
+    "Phase 1 is $16.8 billion beside Gibbons Creek Reservoir, about 15 miles east of Texas A&M",
+    "Terafab venture holds more than 10,000 acres in Grimes County",
+    "Research fab at Giga Texas: tools in the first half of 2027, first test chip around June 2027",
+    "First ASML EUV scanner delayed to early 2027",
+    "Volume production targeted for late 2028; Intel joined the project in April"
+   ]
+  },
+  {
+   "name": "Moon and Mars",
+   "status": "Starship lunar lander working toward NASA's 2028 Moon landing goal",
+   "points": [
+    "NASA's lander program aims to land Artemis astronauts on the Moon by 2028",
+    "Under NASA's revised plan, Starship HLS waits for Orion and its crew in Earth orbit",
+    "Orbital flights and tower catches in 2026 are steps toward refuelling Starship in orbit"
    ]
   },
   {
@@ -530,7 +618,8 @@
    "points": [
     "Tesla merger talks ended 7 Dec",
     "Shares at $144.76 on 11 Dec",
-    "Cleared launched for airlines"
+    "Cleared launched for airlines",
+    "Proposed purchase of about 1,300 acres of Boca Chica State Park land"
    ]
   }
  ]

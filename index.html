@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SpaceX tracker</title>
-<meta name="claude:search" content="A SpaceX progress tracker with a zoomable satellite map of every SpaceX site and what it does, a zoomable Starbase site plan showing which Starships and Super Heavy boosters sit in each bay, pad and test stand, with ship and booster graphics that fill up as each vehicle nears completion and open a build-progress pop-up, and a tracker for the Starship transport barge. Tabs cover the fleet, the barge, hourly news and each department from Starship to Starlink. Dark map-room look with stainless-steel vehicle icons.">
+<meta name="claude:search" content="A SpaceX progress tracker with a zoomable satellite map of every SpaceX site and what it does, a zoomable Starbase site plan showing which Starships and Super Heavy boosters sit in each bay, pad and test stand, with ship and booster graphics that fill up as each vehicle nears completion and open a build-progress pop-up, and the position of the Starship transport barge. Sites are coloured by department, including the Colossus AI data centers and the Terafab chip plant. Tabs cover the fleet, hourly news and each department: Rockets, Starlink, AI, Terafab, Moon and Mars, and Company. Dark map-room look with stainless-steel vehicle icons.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
@@ -148,6 +148,16 @@ td:first-child{font-family:"Barlow Condensed";font-size:20px;font-weight:700;whi
 .up b{font-family:"Barlow Condensed";font-size:22px;display:block}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}
 .dc{background:var(--card);border-radius:12px;padding:18px}
+.dsw{display:inline-block;flex:none;width:12px;height:12px;border-radius:50%;border:2px solid var(--mute);margin-right:7px;vertical-align:-1px}
+.dc h2{display:flex;align-items:center}.dc h2 .dsw{width:16px;height:16px}
+.dc .cov{font-size:14px;color:var(--mute);margin:2px 0 10px}
+.dc h3{font-size:14px;margin:14px 0 4px;text-transform:uppercase;letter-spacing:.05em;color:var(--mute)}
+.dsites{display:flex;flex-wrap:wrap;gap:6px}.dsites .chip{min-height:36px;padding:4px 12px;font-size:14px}
+.dnews{list-style:none;padding:0;margin:0}.dnews li{border-top:1px solid var(--line);padding:7px 0;font-size:15px}
+.dnews time{display:block;font-size:12px;color:var(--mute)}
+.dmore{all:unset;cursor:pointer;color:var(--acc2);font-weight:600;font-size:14px;margin-top:6px;display:inline-block}
+.legend{background:rgba(10,12,15,.88);color:#fff;border-radius:8px;padding:5px 10px;font:600 14px/1.6 "Barlow Condensed",sans-serif;display:flex;flex-wrap:wrap;gap:2px 12px;max-width:260px}
+.legend span{display:inline-flex;align-items:center}.legend i{display:inline-block;width:11px;height:11px;border-radius:50%;border:2px solid #fff;margin-right:5px}
 .dc h2{font-size:30px}
 .dc .st{font-weight:600;margin:6px 0}
 .dc ul{padding-inline-start:18px;margin:0}
@@ -170,7 +180,7 @@ footer a{color:#ff8a70}
   <div class="next" id="next"></div>
  </div>
  <div class="wrap"><nav id="nav">
-  <a href="#map">Map</a><a href="#fleet">Fleet</a><a href="#barge">Barge</a><a href="#news">News</a><a href="#departments">Departments</a>
+  <a href="#map">Map</a><a href="#fleet">Fleet</a><a href="#news">News</a><a href="#departments">Departments</a>
  </nav></div>
 </header>
 
@@ -199,24 +209,6 @@ footer a{color:#ff8a70}
   <div class="scroll"><table class="stack"><thead><tr><th>Vehicle</th><th>Where</th><th>Phase</th><th>Latest</th><th>Seen</th></tr></thead><tbody id="ftable"></tbody></table></div>
  </section>
 
- <section id="s-barge">
-  <div class="hero">
-   <div>
-    <p class="small">Starship transport barge</p>
-    <h2 id="b-name">You'll Thank Me Later</h2>
-    <p class="where" id="b-where"></p>
-    <div class="big" id="b-big"></div>
-    <h3 class="cond" style="font-size:24px">Voyage log</h3>
-    <ul class="log" id="b-log"></ul>
-   </div>
-   <div>
-    <div class="stage" id="b-map"></div>
-    <p class="note">Route drawn as an approximate Gulf of Mexico path. The barge has no engines and is towed by a tug; positions come from port watchers and press reports, not a live AIS feed.</p>
-    <h3 class="cond" style="font-size:24px;margin-top:18px">About the barge</h3>
-    <ul class="facts" id="b-facts"></ul>
-   </div>
-  </div>
- </section>
 
  <section id="s-news">
   <div class="cols">
@@ -236,7 +228,7 @@ footer a{color:#ff8a70}
 
  <section id="s-departments">
   <h2 class="sec-h">Progress by department</h2>
-  <p class="lede">Where each part of SpaceX stands this week.</p>
+  <p class="lede">Rockets, Starlink, AI, Terafab and SpaceX's other big projects: where each one stands, its sites on the map and its latest news.</p>
   <div class="grid" id="depts"></div>
  </section>
 </main>
@@ -259,39 +251,57 @@ const gmap=(lat,lon)=>`https://www.google.com/maps/@${lat},${lon},2500m/data=!3m
 
 /* Fixed facts about places: what each site is and who holds the land */
 const SITES=[
- {id:'starbase',hub:'starbase',name:'Starbase',place:'Starbase, Texas',lat:25.9879,lon:-97.186,own:'Owned',role:'SpaceX headquarters, Starship factory and launch site. SpaceX owns most of the former Boca Chica Village; the city of Starbase was incorporated in 2025.',zoom:'starbase'},
- {id:'masseys',hub:'starbase',name:"Massey's test site",place:'Starbase, Texas',lat:25.96287,lon:-97.21328,own:'Owned',role:'Cryogenic proof tests and ship static fires on a dedicated stand.'},
- {id:'bpark',hub:'starbase',name:'Boca Chica State Park land',place:'Around Starbase, Texas',lat:26.0,lon:-97.18,own:'Proposed purchase',role:'SpaceX has offered to buy about 1,300 acres around the launch site, conserving about 600. Texas commissioners began public input on 11 Dec 2026; nothing is approved.'},
- {id:'brownsville',hub:'starbase',name:'Port of Brownsville',place:'Brownsville, Texas',lat:25.95,lon:-97.4,own:'Owned land and port berth',role:'Where Starship stages are loaded onto the barge for Florida. A supercompute facility is planned on SpaceX land nearby.'},
- {id:'mcgregor',hub:'ctx',name:'McGregor engine test site',place:'McGregor, Texas',lat:31.4,lon:-97.44,own:'Owned and leased',role:'Raptor and Merlin engine testing and Falcon stage tests.'},
- {id:'bastrop',hub:'ctx',name:'Starlink factory',place:'Bastrop, Texas',lat:30.11,lon:-97.32,own:'Owned',role:'Starlink terminal and kit manufacturing.'},
- {id:'hawthorne',hub:'la',name:'Hawthorne',place:'Hawthorne, California',lat:33.92,lon:-118.33,own:'Owned and leased',role:'Falcon 9 and Dragon production, mission control and engineering.'},
- {id:'longbeach',hub:'la',name:'Port of Long Beach',place:'Long Beach, California',lat:33.75,lon:-118.21,own:'Leased berth',role:'West Coast droneship and Dragon recovery base.'},
- {id:'slc4e',hub:'vsfb',name:'SLC-4E',place:'Vandenberg Space Force Base, California',lat:34.632,lon:-120.611,own:'Leased from US Space Force',role:'Falcon 9 polar, Starlink and national-security launches, with the LZ-4 landing zone.'},
- {id:'slc6',hub:'vsfb',name:'SLC-6',place:'Vandenberg Space Force Base, California',lat:34.581,lon:-120.627,own:'Leased from US Space Force',role:'Being converted for Falcon 9 and Falcon Heavy.'},
- {id:'redmond',hub:'redmond',name:'Redmond',place:'Redmond, Washington',lat:47.67,lon:-122.12,own:'Leased',role:'Starlink satellite design and production.'},
- {id:'lc39a',hub:'cape',name:'LC-39A',place:'Kennedy Space Center, Florida',lat:28.608,lon:-80.604,own:'Leased from NASA',role:'Falcon Heavy and crewed Dragon pad, plus a new Starship tower awaiting the first Florida flight.',zoom:'coast'},
- {id:'slc40',hub:'cape',name:'SLC-40',place:'Cape Canaveral Space Force Station, Florida',lat:28.562,lon:-80.577,own:'Leased from US Space Force',role:'Busiest Falcon 9 pad, with a crew access tower.',zoom:'coast'},
- {id:'slc37',hub:'cape',name:'SLC-37',place:'Cape Canaveral Space Force Station, Florida',lat:28.532,lon:-80.567,own:'Leased from US Space Force',role:'Planned Starship pads, still in FAA and environmental review.',zoom:'coast'},
- {id:'gbfl',hub:'cape',name:'Gigabay Florida, Roberts Road',place:'Kennedy Space Center, Florida',lat:28.51,lon:-80.68,own:'On KSC land under NASA agreement',role:'Starship stacking and future production. Booster 24 gets its Raptors here.',zoom:'coast'},
- {id:'portcan',hub:'cape',name:'Port Canaveral',place:'Cape Canaveral, Florida',lat:28.41,lon:-80.61,own:'Leased berths',role:'Home port of the East Coast droneships and arrival point for the Starship barge.',zoom:'coast'}
+ {id:'starbase',hub:'starbase',dept:'Rockets',name:'Starbase factory',place:'Starbase, Texas',lat:25.98753,lon:-97.18641,own:'Owned',role:'SpaceX headquarters and Starship factory: the Starfactory, Mega Bays 1 and 2 and the Gigabay. SpaceX owns most of the former Boca Chica Village; the city of Starbase was incorporated in 2025.',zoom:'starbase',xz:15},
+ {id:'sblaunch',hub:'starbase',dept:'Rockets',name:'Starbase launch site',place:'Boca Chica Beach, Texas',lat:25.9969,lon:-97.1558,own:'Owned',role:'Pad 1 and Pad 2, each with a launch and catch tower, plus the shared tank farm, about 3 km east of the factory.',zoom:'starbase',mz:10,xz:15},
+ {id:'masseys',hub:'starbase',dept:'Rockets',name:"Massey's test site",place:'Starbase, Texas',lat:25.9502,lon:-97.2503,own:'Owned',role:'Ship static fire stand, V3 booster test stand and cryogenic proof testing, at the end of Massey Way about 7 km west-southwest of the factory.',mz:10,xz:15},
+ {id:'bpark',hub:'starbase',dept:'Rockets',name:'Boca Chica State Park land',place:'Around Starbase, Texas',lat:26.0,lon:-97.18,own:'Proposed purchase',role:'SpaceX has offered to buy about 1,300 acres around the launch site, conserving about 600. Texas commissioners began public input on 11 Dec 2026; nothing is approved. The pin is approximate.',mz:11},
+ {id:'brownsville',hub:'starbase',dept:'Rockets',name:'Port of Brownsville',place:'Brownsville, Texas',lat:25.952,lon:-97.399,own:'Owned land and port berth',role:'Where Starship stages are loaded onto the barge You\u2019ll Thank Me Later for Florida.',mz:9},
+ {id:'bsuper',hub:'starbase',dept:'AI',name:'Brownsville supercompute site',place:'Brownsville, Texas',lat:25.939,lon:-97.3707,own:'Owned',role:'Planned SpaceX supercompute facility on SpaceX land near the Port of Brownsville.',mz:11},
+ {id:'mcgregor',hub:'ctx',dept:'Rockets',name:'McGregor engine test site',place:'McGregor, Texas',lat:31.4037,lon:-97.4618,own:'Owned and leased',role:'Raptor and Merlin engine testing and Falcon stage tests.'},
+ {id:'bastrop',hub:'ctx',dept:'Starlink',name:'Starlink factory',place:'Bastrop, Texas',lat:30.1569,lon:-97.4065,own:'Owned',role:'Starlink terminal and kit manufacturing, on FM 1209.'},
+ {id:'tfresearch',hub:'ctx',dept:'Terafab',name:'Terafab research fab',place:'Giga Texas, Austin, Texas',lat:30.2328,lon:-97.6048,own:'On Tesla\u2019s Giga Texas site',role:'Smaller development fab on the Giga Texas North Campus, the forerunner of the main plant; ground was broken in April 2026. Tools are due in the first half of 2027 and a first test chip around June 2027. The pin marks the Giga Texas campus, not the exact building.',mz:9},
+ {id:'terafab',hub:'terafab',dept:'Terafab',name:'Terafab chip plant',place:'Grimes County, Texas',lat:30.6098,lon:-96.0352,own:'Terafab venture holds over 10,000 acres',role:'Main Tesla and SpaceX chip plant, being built beside Gibbons Creek Reservoir about 15 miles east of Texas A&M. Phase 1 is $16.8 billion; land clearing began in August 2026 and volume production is targeted for late 2028.'},
+ {id:'colossus1',hub:'memphis',dept:'AI',name:'Colossus 1',place:'Paul R. Lowry Road, Memphis, Tennessee',lat:35.0597,lon:-90.157,own:'Owned',role:'SpaceXAI\u2019s first supercomputer, in a former Electrolux factory. Its capacity is now rented to outside AI companies.'},
+ {id:'colossus2',hub:'memphis',dept:'AI',name:'Colossus 2',place:'Tulane Road, Memphis, Tennessee',lat:34.9972,lon:-90.0372,own:'Owned',role:'SpaceXAI\u2019s largest AI training cluster, on the Tennessee and Mississippi state line. Connected to the TVA power grid in early December 2026.',mz:9},
+ {id:'southaven',hub:'memphis',dept:'AI',name:'Southaven data centers and power plant',place:'Southaven, Mississippi',lat:34.9919,lon:-90.0344,own:'Owned',role:'Colossus 2 buildings on Stateline Road, two more data centers under construction nearby, and the gas power plant on Stanton Road, where a 64-foot noise wall is planned.',mz:13},
+ {id:'hawthorne',hub:'la',dept:'Rockets',name:'Hawthorne headquarters',place:'Hawthorne, California',lat:33.9205,lon:-118.3279,own:'Owned and leased',role:'Falcon 9 and Dragon production, mission control and engineering.'},
+ {id:'longbeach',hub:'la',dept:'Rockets',name:'Port of Long Beach',place:'Long Beach, California',lat:33.7434,lon:-118.2236,own:'Leased berth',role:'West Coast droneship and Dragon recovery base.',mz:9},
+ {id:'slc4e',hub:'vsfb',dept:'Rockets',name:'SLC-4E',place:'Vandenberg Space Force Base, California',lat:34.6321,lon:-120.6106,own:'Leased from US Space Force',role:'Falcon 9 polar, Starlink and national-security launches, with the LZ-4 landing zone.'},
+ {id:'slc6',hub:'vsfb',dept:'Rockets',name:'SLC-6',place:'Vandenberg Space Force Base, California',lat:34.5813,lon:-120.6266,own:'Leased from US Space Force',role:'Being converted for Falcon 9 and Falcon Heavy.',mz:10},
+ {id:'redmond',hub:'redmond',dept:'Starlink',name:'Starlink Redmond',place:'Redmond Ridge, Redmond, Washington',lat:47.6954,lon:-122.034,own:'Leased',role:'Starlink satellite design and production in a cluster of buildings at Redmond Ridge.'},
+ {id:'lc39a',hub:'cape',dept:'Rockets',name:'LC-39A',place:'Kennedy Space Center, Florida',lat:28.6083,lon:-80.6041,own:'Leased from NASA',role:'Falcon Heavy and crewed Dragon pad, plus a new Starship tower awaiting the first Florida flight.',zoom:'coast'},
+ {id:'slc40',hub:'cape',dept:'Rockets',name:'SLC-40',place:'Cape Canaveral Space Force Station, Florida',lat:28.5621,lon:-80.5772,own:'Leased from US Space Force',role:'Busiest Falcon 9 pad, with a crew access tower.',zoom:'coast',mz:10},
+ {id:'slc37',hub:'cape',dept:'Rockets',name:'SLC-37',place:'Cape Canaveral Space Force Station, Florida',lat:28.5317,lon:-80.565,own:'Leased from US Space Force',role:'Planned Starship pads, still in FAA and environmental review.',zoom:'coast',mz:11},
+ {id:'gbfl',hub:'cape',dept:'Rockets',name:'Gigabay Florida',place:'Roberts Road, Kennedy Space Center, Florida',lat:28.5456,lon:-80.6651,own:'On KSC land under NASA agreement',role:'Starship stacking and future production. Booster 24 gets its Raptors here.',zoom:'coast',mz:10},
+ {id:'portcan',hub:'cape',dept:'Rockets',name:'Port Canaveral',place:'Cape Canaveral, Florida',lat:28.41,lon:-80.61,own:'Leased berths',role:'Home port of the East Coast droneships and arrival point for the Starship barge.',zoom:'coast',mz:9}
 ];
-const HUBS={starbase:{name:'Starbase',lat:25.99,lon:-97.17,dx:-14,dy:-10,a:'end'},ctx:{name:'Central Texas',lat:30.8,lon:-97.4,dx:14,dy:6,a:'start'},la:{name:'Los Angeles',lat:33.85,lon:-118.27,dx:14,dy:22,a:'start'},vsfb:{name:'Vandenberg',lat:34.6,lon:-120.6,dx:10,dy:-14,a:'start'},redmond:{name:'Redmond',lat:47.67,lon:-122.12,dx:14,dy:6,a:'start'},cape:{name:'Space Coast',lat:28.5,lon:-80.6,dx:-14,dy:-12,a:'end'}};
+/* Departments: map colour and what each one covers */
+const DEPTS={
+ Rockets:{c:'#0d1117',covers:'Starship and Super Heavy, Falcon 9 and Falcon Heavy, Dragon, Raptor engines and the launch sites'},
+ Starlink:{c:'#2f7cf6',covers:'Satellite internet, Starlink Mobile direct-to-phone service and Starshield'},
+ AI:{c:'#9b5cf6',covers:'SpaceXAI: Grok, X, the Colossus supercomputers and planned Starmind AI satellites'},
+ Terafab:{c:'#16a34a',covers:'The Tesla and SpaceX chip plant in Grimes County and its research fab at Giga Texas'},
+ 'Moon and Mars':{c:'#f59e0b',covers:'Starship HLS, the lunar lander for NASA\u2019s Artemis missions, and Mars plans'},
+ Company:{c:'#8b949e',covers:'Stock, deals, leadership and the city of Starbase'}
+};
+const dcol=d=>(DEPTS[d]||{}).c||'#8b949e';
+const dsw=d=>`<i class="dsw" style="background:${dcol(d)}"></i>`;
+const HUBS={starbase:{name:'Starbase',lat:25.99,lon:-97.17,dx:-14,dy:-10,a:'end'},ctx:{name:'Central Texas',lat:30.8,lon:-97.4,dx:-14,dy:-8,a:'end',dir:'left'},terafab:{name:'Terafab',lat:30.61,lon:-96.04,dx:14,dy:10,a:'start'},memphis:{name:'Memphis AI',lat:35.03,lon:-90.1,dx:14,dy:6,a:'start'},la:{name:'Los Angeles',lat:33.85,lon:-118.27,dx:14,dy:22,a:'start'},vsfb:{name:'Vandenberg',lat:34.6,lon:-120.6,dx:10,dy:-14,a:'start',dir:'left'},redmond:{name:'Redmond',lat:47.67,lon:-122.12,dx:14,dy:6,a:'start'},cape:{name:'Space Coast',lat:28.5,lon:-80.6,dx:-14,dy:-12,a:'end'}};
 const BLDG={
  starfactory:{name:'Starfactory',x:268,y:190,w:130,h:84,role:'Main factory: ship sections, nosecones and tiles.'},
  mb1:{name:'Mega Bay 1',x:414,y:156,w:108,h:144,role:'Super Heavy booster stacking and outfitting.'},
  mb2:{name:'Mega Bay 2',x:532,y:156,w:108,h:144,role:'Ship stacking and outfitting.'},
  gigabay:{name:'Gigabay',x:650,y:140,w:96,h:160,role:'Newest and tallest bay: vehicle storage, rework and breakover for transport.'},
- rocketgarden:{name:'Rocket garden',x:278,y:358,w:120,h:58,role:'Outdoor storage for test tanks and retired vehicles.'},
+ rocketgarden:{name:'Rocket garden',x:278,y:358,w:120,h:58,role:'Outdoor display and storage west of the Mega Bays, where retired vehicles such as Ship 20 and Booster 12 stand.'},
  sanchez:{name:'Sanchez site',x:424,y:358,w:110,h:58,role:'Engine and fit-out work area.'},
  masseys:{name:"Massey's",x:40,y:384,w:150,h:96,role:'Cryo proof tests and ship static fires.'},
  pad1:{name:'Pad 1',x:784,y:196,w:70,h:70,role:'Original orbital pad and catch tower, rebuilt for V3.',pad:1},
  pad2:{name:'Pad 2',x:836,y:290,w:70,h:70,role:'Second orbital pad; booster static fires and launches.',pad:1}
 };
-/* Building positions on the ground [lat, lon], lined up against satellite imagery */
-const SBPOS={starfactory:[25.9879,-97.186],mb2:[25.98742,-97.18847],mb1:[25.98639,-97.18891],gigabay:[25.98548,-97.18774],sanchez:[25.98468,-97.18901],rocketgarden:[25.98377,-97.18996],masseys:[25.96287,-97.21328],pad1:[25.99628,-97.15446],pad2:[25.99683,-97.15805]};
+/* Building positions on the ground [lat, lon], taken from OpenStreetMap building outlines */
+const SBPOS={starfactory:[25.98753,-97.18641],mb2:[25.98723,-97.18862],mb1:[25.98636,-97.18834],gigabay:[25.98568,-97.18747],sanchez:[25.98377,-97.18959],rocketgarden:[25.98585,-97.1902],masseys:[25.9502,-97.2503],pad1:[25.99613,-97.15474],pad2:[25.99673,-97.15809]};
 const LEFT={mb2:'l',mb1:'lb',rocketgarden:'l',pad2:'l'};
-const BARGEPOS={port_brownsville:[25.952,-97.399],port_canaveral:[28.408,-80.595],turn_basin:[28.583,-80.651],gbfl:[28.51,-80.68]};
+const BARGEPOS={port_brownsville:[25.952,-97.399],port_canaveral:[28.408,-80.595],turn_basin:[28.583,-80.651],gbfl:[28.5456,-80.6651]};
 const LOCNAME=Object.assign(Object.fromEntries(Object.entries(BLDG).map(([k,b])=>[k,b.name])),{ytml:'On the barge',gone:'Expended or lost',florida:'Florida',display:'On display'});
 
 let D=null,view='sat',ftype='all',dept='All';
@@ -437,10 +447,10 @@ function usmap(withSites=true){
 
 /* ---------- side panel ---------- */
 function vehRow(v){const hot=isHot(v);return `<li><button class="vrowb" data-veh="${esc(v.id)}"><span class="vmini${hot?' hot':''}">${vg(v,52)}</span><span><span class="vid">${esc(vname(v))}</span>${v.flight?`<span class="tag" style="${hot?'':'color:var(--mute)'}">${esc(v.flight)}</span>`:''}<br><span class="small">${pct(v)}% · ${esc(phaseName(v))} · seen ${fds(v.date)}</span><span class="mbar"><i style="width:${pct(v)}%"></i></span></span></button></li>`}
-function siteBlock(x){return `<li><b>${esc(x.name)}</b> <span class="small">${esc(x.place)}</span><br><span class="own">${esc(x.own)}</span><br>${esc(x.role)} ${view==='sat'?`<button class="chip" style="min-height:36px;padding:4px 12px" data-fly-site="${x.id}">Fly here</button> `:''}<a href="${gmap(x.lat,x.lon)}" target="_blank" rel="noopener">Google satellite view</a>${x.zoom&&view==='us'?` · <a href="#${x.zoom==='coast'?'space-coast':'starbase'}">Zoom in</a>`:''}</li>`}
+function siteBlock(x){return `<li><b>${esc(x.name)}</b> <span class="small">${esc(x.place)}</span><br><span class="own">${dsw(x.dept)}${esc(x.dept)} · ${esc(x.own)}</span><br>${esc(x.role)} ${view==='sat'?`<button class="chip" style="min-height:36px;padding:4px 12px" data-fly-site="${x.id}">Fly here</button> `:''}<a href="${gmap(x.lat,x.lon)}" target="_blank" rel="noopener">Google satellite view</a>${x.zoom&&view==='us'?` · <a href="#${x.zoom==='coast'?'space-coast':'starbase'}">Zoom in</a>`:''}</li>`}
 function panelDefault(){
  const p=$('#panel');
- if(view==='us'||view==='sat'){p.innerHTML=`<h2>All SpaceX sites</h2><p class="small">${SITES.length} sites. ${view==='sat'?'Zoom into Starbase to see which vehicle is in each bay and on each pad.':'Pick a dot on the map, or zoom into Starbase or the Space Coast.'}</p><ul class="vl">${SITES.map(siteBlock).join('')}</ul>`;return}
+ if(view==='us'||view==='sat'){const b=D.barge;p.innerHTML=`<h2>All SpaceX sites</h2><p class="small">${SITES.length} sites, coloured by department. ${view==='sat'?'Zoom into Starbase to see which vehicle is in each bay and on each pad.':'Pick a dot on the map, or zoom into Starbase or the Space Coast.'}</p>${b?`<p><button class="chip" data-barge="1">Barge ${esc(b.short||'')}: ${esc((b.cargo.match(/Booster \d+|Ship \d+/)||['empty'])[0])}, ${esc(b.where.split(/[.;,]/)[0])}</button></p>`:''}${Object.keys(DEPTS).map(k=>{const xs=SITES.filter(x=>x.dept===k);return xs.length?`<h3>${dsw(k)}${esc(k)} <span class="small">${xs.length}</span></h3><ul class="vl">${xs.map(siteBlock).join('')}</ul>`:''}).join('')}`;return}
  if(view==='coast'){p.innerHTML=`<h2>Space Coast</h2><p class="small">Florida pads and the barge's arrival route from Port Canaveral up the Banana River.</p><ul class="vl">${SITES.filter(x=>x.hub==='cape').map(siteBlock).join('')}</ul>`;return}
  const live=Object.keys(BLDG).map(k=>({k,vs:D.vehicles.filter(v=>v.loc===k)}));
  p.innerHTML=`<h2>Starbase now</h2><p class="small">Tap a building, pad or vehicle. Red outline means assigned to the next flights.</p>${live.map(({k,vs})=>`<h3><a href="#starbase" data-b="${k}">${esc(BLDG[k].name)}</a> <span class="small">${vs.length?vs.length+' vehicle'+(vs.length>1?'s':''):''}</span></h3>${vs.length?`<ul class="vl">${vs.map(vehRow).join('')}</ul>`:`<p class="small">${esc(D.spots?.[k]||'Empty in latest reports.')}</p>`}`).join('')}`;
@@ -449,29 +459,31 @@ function showB(k){const b=BLDG[k],vs=D.vehicles.filter(v=>v.loc===k);$('#panel')
 function showV(id){const v=D.vehicles.find(x=>x.id===id);if(!v)return;$('#panel').innerHTML=`<h2>${esc(v.type==='ship'?'Ship ':'Booster ')}${esc(v.id.slice(1))}</h2><span class="own">${esc(LOCNAME[v.loc]||v.loc)}</span>${v.flight?`<span class="tag">${esc(v.flight)}</span>`:''}<p>${esc(v.status)}</p><p class="small">Last seen ${fd(v.date)} · ${link(v.src)}</p><p><button class="chip" data-back="1">Back</button></p>`}
 function showHub(k){const xs=SITES.filter(x=>x.hub===k);const z=xs.find(x=>x.zoom);$('#panel').innerHTML=`<h2>${esc(HUBS[k].name)}</h2>${z?`<p><a class="chip" style="display:inline-block;text-decoration:none;color:inherit" href="#${z.zoom==='coast'?'space-coast':'starbase'}">Zoom in</a></p>`:''}<ul class="vl">${xs.map(siteBlock).join('')}</ul><p><button class="chip" data-back="1">All sites</button></p>`}
 function showS(id){const x=SITES.find(s=>s.id===id);$('#panel').innerHTML=`<ul class="vl">${siteBlock(x)}</ul><p><button class="chip" data-back="1">Back</button></p>`}
-function showBarge(){const b=D.barge;$('#panel').innerHTML=`<h2>${esc(b.name)}</h2><p>${esc(b.where)}</p><p><b>Cargo:</b> ${esc(b.cargo)}</p><p class="small">As of ${fd(b.date)} · ${link(b.src)}</p><p><a href="#barge">Full barge tracker</a></p>`}
+function showBarge(){const b=D.barge,cg=D.vehicles.filter(v=>v.loc==='ytml');$('#panel').innerHTML=`<h2>${esc(b.name)}</h2><p class="small">Starship transport barge, towed by a tug</p><p>${esc(b.where)}</p><p><b>Cargo:</b> ${esc(b.cargo)}</p>${cg.length?`<ul class="vl">${cg.map(vehRow).join('')}</ul>`:''}<p><b>Next:</b> ${esc(b.next)}</p><p class="small">As of ${fd(b.date)} · ${link(b.src)}</p><h3>Voyage log</h3><ul class="vl">${(b.log||[]).slice(0,6).map(l=>`<li><b>${fds(l.date)}</b> ${esc(l.text)}</li>`).join('')}</ul><p><button class="chip" data-back="1">Back</button></p>`}
 
 /* ---------- map view ---------- */
 /* ---------- satellite map ---------- */
 let LM=null,LG={},satChosen=false,satFailed=false;
-const FLY=[['all','All sites'],['factory','Starbase factory'],['pads','Starbase pads'],['masseys',"Massey's"],['cape','Space Coast'],['vsfb','Vandenberg'],['la','Los Angeles'],['ctx','Central Texas'],['redmond','Redmond']];
+const FLY=[['all','All sites'],['factory','Starbase factory'],['pads','Starbase pads'],['masseys',"Massey's"],['memphis','AI data centers'],['terafab','Terafab'],['cape','Space Coast'],['vsfb','Vandenberg'],['la','Los Angeles'],['ctx','Central Texas'],['redmond','Redmond']];
+let SG={};
 function flyTo(k){
  if(!LM)return;
- if(k==='all')return LM.flyToBounds(SITES.map(x=>[x.lat,x.lon]),{paddingTopLeft:[120,30],paddingBottomRight:[30,30],duration:1.2});
- if(k==='starbase'||k==='factory')return LM.flyTo([25.9862,-97.1875],17,{duration:1.8});
+ if(k==='all')return LM.flyToBounds(SITES.map(x=>[x.lat,x.lon]),{paddingTopLeft:[120,30],paddingBottomRight:[150,30],duration:1.2});
+ if(k==='starbase'||k==='factory')return LM.flyTo([25.9865,-97.1879],17,{duration:1.8});
  if(k==='pads')return LM.flyTo([25.9966,-97.1563],17,{duration:1.8});
  if(k==='masseys')return LM.flyTo(SBPOS.masseys,17,{duration:1.8});
  const pts=SITES.filter(x=>x.hub===k).map(x=>[x.lat,x.lon]);
  if(pts.length===1)LM.flyTo(pts[0],15,{duration:1.6});else LM.flyToBounds(pts,{padding:[60,60],maxZoom:15,duration:1.6});
 }
 function satLayers(){
- for(const g of Object.values(LG))g.remove();
- LG={hubs:L.layerGroup(),sites:L.layerGroup(),sb:L.layerGroup(),sbv:L.layerGroup(),barge:L.layerGroup()};
- const dot=(ll,r,hot)=>L.circleMarker(ll,{radius:r,color:'#fff',weight:2,fillColor:hot?'#e5381b':'#0d1117',fillOpacity:1});
- for(const [k,h] of Object.entries(HUBS)){const n=SITES.filter(x=>x.hub===k).length;
-  dot([h.lat,h.lon],9).bindTooltip(`${esc(h.name)} · ${n}`,{permanent:true,direction:k==='vsfb'?'left':'right',offset:[k==='vsfb'?-8:8,0],className:'lbl lblbig'}).on('click',()=>{showHub(k);flyTo(k)}).addTo(LG.hubs)}
- for(const x of SITES){if(x.id==='masseys')continue;
-  dot([x.lat,x.lon],7).bindTooltip(esc(x.name),{permanent:true,direction:'right',offset:[8,0],className:'lbl'}).on('click',()=>showS(x.id)).addTo(LG.sites)}
+ for(const g of [...Object.values(LG),...Object.values(SG).map(o=>o.g)])g.remove();
+ LG={hubs:L.layerGroup(),sb:L.layerGroup(),sbv:L.layerGroup(),barge:L.layerGroup()};SG={};
+ const dot=(ll,r,hot,fill)=>L.circleMarker(ll,{radius:r,color:'#fff',weight:2,fillColor:hot?'#e5381b':(fill||'#0d1117'),fillOpacity:1});
+ for(const [k,h] of Object.entries(HUBS)){const xs=SITES.filter(x=>x.hub===k),n=xs.length,ds=[...new Set(xs.map(x=>x.dept))];
+  dot([h.lat,h.lon],9,false,ds.length===1?dcol(ds[0]):'#0d1117').bindTooltip(`${esc(h.name)} · ${n}`,{permanent:true,direction:h.dir||'right',offset:[h.dir==='left'?-8:8,0],className:'lbl lblbig'}).on('click',()=>{showHub(k);flyTo(k)}).addTo(LG.hubs)}
+ /* each site shows from its own zoom level (mz) so nearby labels don't pile up; Starbase sites hand over to building labels from zoom 15 (xz) */
+ for(const x of SITES){const mz=x.mz||7,xz=x.xz||99,key=mz+'-'+xz;const grp=SG[key]||(SG[key]={mz,xz,g:L.layerGroup()});
+  dot([x.lat,x.lon],7,false,dcol(x.dept)).bindTooltip(esc(x.name),{permanent:true,direction:'right',offset:[8,0],className:'lbl'}).on('click',()=>showS(x.id)).addTo(grp.g)}
  for(const [k,ll] of Object.entries(SBPOS)){const vs=D.vehicles.filter(v=>v.loc===k);const hot=vs.some(isHot);
   dot(ll,8,hot).bindTooltip(`${esc(BLDG[k].name)}${vs.length?` · ${vs.length} vehicle${vs.length>1?'s':''}`:''}`,{permanent:true,direction:LEFT[k]?'left':'right',offset:[LEFT[k]?-8:8,0],className:'lbl'+(hot?' hot':'')}).on('click',()=>showB(k)).addTo(LG.sb);
   dot(ll,6,hot).on('click',()=>showB(k)).addTo(LG.sbv);
@@ -485,8 +497,9 @@ function satLayers(){
 }
 function zoomLayers(){
  const z=LM.getZoom();
- const want={hubs:z<7,sites:z>=7&&z<15,sb:z>=15&&z<17,sbv:z>=17};
+ const want={hubs:z<7,sb:z>=15&&z<17,sbv:z>=17};
  for(const k in want)want[k]?LG[k].addTo(LM):LG[k].remove();
+ for(const o of Object.values(SG))(z>=o.mz&&z<o.xz)?o.g.addTo(LM):o.g.remove();
 }
 function sat(){
  if(!window.L||satFailed){$('#satmsg').hidden=false;return}
@@ -498,8 +511,9 @@ function sat(){
  L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,opacity:.85}).addTo(LM);
  setTimeout(()=>{if(ok)return;satFailed=true;if(!satChosen&&view==='sat'){view='us';drawMap()}else $('#satmsg').hidden=false},6000);
  LM.on('zoomend',zoomLayers);
+ const lg=L.control({position:'bottomleft'});lg.onAdd=()=>{const d=L.DomUtil.create('div','legend');d.innerHTML=['Rockets','Starlink','AI','Terafab'].map(k=>`<span><i style="background:${dcol(k)}"></i>${k}</span>`).join('')+'<span><i style="background:#e5381b"></i>Next flight</span>';return d};lg.addTo(LM);
  satLayers();
- LM.fitBounds(SITES.map(x=>[x.lat,x.lon]),{paddingTopLeft:[120,30],paddingBottomRight:[30,30]});
+ LM.fitBounds(SITES.map(x=>[x.lat,x.lon]),{paddingTopLeft:[120,30],paddingBottomRight:[150,30]});
  window.satMap=LM;
 }
 function drawMap(){
@@ -524,17 +538,6 @@ function fleet(){
  $('#ftable').innerHTML=vs.map(v=>`<tr><td><button class="vbtn${isHot(v)?' hot':''}" data-veh="${esc(v.id)}" style="grid-auto-flow:column;gap:8px;align-items:center;font-size:20px">${vg(v,40)}${esc(v.id)}</button></td><td>${esc(LOCNAME[v.loc]||v.loc)}${v.flight?`<br><span class="small">${esc(v.flight)}</span>`:''}</td><td>${esc(phaseName(v))} · ${pct(v)}%<span class="mbar"><i style="width:${pct(v)}%"></i></span></td><td>${esc(v.status)} ${link(v.src)}</td><td style="white-space:nowrap">${fds(v.date)}</td></tr>`).join('');
 }
 
-/* ---------- barge ---------- */
-function barge(){
- const b=D.barge;
- $('#b-name').textContent=b.name;
- $('#b-where').textContent=b.where;
- const cg=D.vehicles.filter(v=>v.loc==='ytml');
- $('#b-big').innerHTML=`<div><b>${fds(b.date)}</b>last reported</div><div><b>${esc((b.cargo.match(/Booster \d+|Ship \d+/)||['Empty'])[0])}</b>${esc(b.cargo)}${cg.length?`<div style="display:flex;gap:10px;margin-top:8px">${cg.map(v=>vbtn(v,90)).join('')}</div>`:''}</div><div style="grid-column:1/-1"><span class="small">Next</span><br>${esc(b.next)} ${link(b.src)}</div>`;
- $('#b-log').innerHTML=b.log.map(l=>`<li><time>${fd(l.date)}</time><span>${esc(l.text)}</span></li>`).join('');
- $('#b-facts').innerHTML=b.facts.map(f=>`<li>${esc(f)}</li>`).join('');
- $('#b-map').innerHTML=usmap(false);
-}
 
 /* ---------- news ---------- */
 function news(){
@@ -542,16 +545,17 @@ function news(){
  $('#nf').innerHTML=ds.map(d=>`<button class="chip" id="nd-${esc(d.toLowerCase())}" data-d="${esc(d)}" aria-pressed="${d===dept}">${esc(d)}</button>`).join('');
  const q=$('#q').value.trim().toLowerCase();
  const xs=D.news.filter(n=>(dept==='All'||n.dept===dept)&&(!q||(n.title+' '+n.text).toLowerCase().includes(q)));
- $('#nlist').innerHTML=xs.length?xs.map(n=>`<li><time>${fd(n.date)}</time><div><span class="dept">${esc(n.dept)}</span><h3>${esc(n.title)}</h3><p>${esc(n.text)}</p>${link(n.src)}</div></li>`).join(''):`<li><span></span><p>No stories match.</p></li>`;
+ $('#nlist').innerHTML=xs.length?xs.map(n=>`<li><time>${fd(n.date)}</time><div><span class="dept">${dsw(n.dept)}${esc(n.dept)}</span><h3>${esc(n.title)}</h3><p>${esc(n.text)}</p>${link(n.src)}</div></li>`).join(''):`<li><span></span><p>No stories match.</p></li>`;
  $('#up').innerHTML=D.upcoming.map(u=>`<li><b>${esc(u.when||fds(u.date))}</b>${esc(u.label)}<br><span class="dept">${esc(u.dept)}</span></li>`).join('');
 }
-function depts(){$('#depts').innerHTML=D.departments.map(d=>`<article class="dc"><h2>${esc(d.name)}</h2><p class="st">${esc(d.status)}</p><ul>${d.points.map(p=>`<li>${esc(p)}</li>`).join('')}</ul></article>`).join('')}
+function depts(){$('#depts').innerHTML=D.departments.map(d=>{const xs=SITES.filter(x=>x.dept===d.name),ns=D.news.filter(n=>n.dept===d.name).slice(0,3),cov=(DEPTS[d.name]||{}).covers;
+ return `<article class="dc"><h2>${dsw(d.name)}${esc(d.name)}</h2>${cov?`<p class="cov">${esc(cov)}</p>`:''}<p class="st">${esc(d.status)}</p><ul>${d.points.map(p=>`<li>${esc(p)}</li>`).join('')}</ul>${xs.length?`<h3>Sites</h3><div class="dsites">${xs.map(x=>`<button class="chip" data-fly-site="${x.id}">${esc(x.name)}</button>`).join('')}</div>`:''}${ns.length?`<h3>Latest</h3><ul class="dnews">${ns.map(n=>`<li><time>${fd(n.date)}</time>${esc(n.title)} ${link(n.src)}</li>`).join('')}</ul><button class="dmore" data-dn="${esc(d.name)}">All ${esc(d.name)} news</button>`:''}</article>`}).join('')}
 
 /* ---------- routing ---------- */
-const TABS={map:'map',satellite:'map',starbase:'map',fleet:'fleet',barge:'barge',news:'news',departments:'departments','space-coast':'map'};
+const TABS={map:'map',satellite:'map',starbase:'map',fleet:'fleet',barge:'map',news:'news',departments:'departments','space-coast':'map'};
 function route(){
  const h=location.hash.slice(1)||'map',t=TABS[h]||'map';
- if(h==='starbase')view='starbase';else if(h==='space-coast')view='coast';else if(h==='satellite'){view='sat';satChosen=true}else if(h==='map'&&!route.seen)view='sat';
+ if(h==='starbase')view='starbase';else if(h==='space-coast')view='coast';else if(h==='satellite'||h==='barge'){view='sat';satChosen=true}else if(h==='map'&&!route.seen)view='sat';
  route.seen=1;
  for(const s of document.querySelectorAll('main section'))s.classList.toggle('on',s.id==='s-'+t);
  for(const a of document.querySelectorAll('nav a'))a.getAttribute('href')==='#'+t?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');
@@ -560,19 +564,22 @@ function route(){
 addEventListener('hashchange',route);
 
 document.addEventListener('click',e=>{
- const t=e.target.closest('[data-fly],[data-fly-site],[data-v],[data-b],[data-veh],[data-hub],[data-s],[data-barge],[data-back],[data-t],[data-d]');if(!t)return;
+ const t=e.target.closest('[data-fly],[data-fly-site],[data-v],[data-b],[data-veh],[data-hub],[data-s],[data-barge],[data-back],[data-t],[data-d],[data-dn]');if(!t)return;
  const d=t.dataset;
  if(d.fly){flyTo(d.fly)}
- else if(d.flySite){const x=SITES.find(s=>s.id===d.flySite);if(x&&LM)x.id==='starbase'?flyTo('factory'):x.id==='masseys'?flyTo('masseys'):LM.flyTo([x.lat,x.lon],15,{duration:1.6})}
+ else if(d.flySite){const x=SITES.find(s=>s.id===d.flySite);if(!x)return;
+  const go=()=>{if(!LM)return;x.id==='starbase'?flyTo('factory'):x.id==='masseys'?flyTo('masseys'):x.id==='sblaunch'?flyTo('pads'):LM.flyTo([x.lat,x.lon],15,{duration:1.6});showS(x.id)};
+  if(location.hash!=='#satellite'&&!(view==='sat'&&$('#s-map').classList.contains('on'))){location.hash='#satellite';setTimeout(go,450)}else{if(view!=='sat'){view='sat';satChosen=true;drawMap()}go()}}
  else if(d.v){view=d.v;if(view==='sat')satChosen=true;history.replaceState(null,'',{us:'#map',coast:'#space-coast',starbase:'#starbase',sat:'#satellite'}[view]);drawMap()}
  else if(d.veh){openV(d.veh)}
  else if(d.b){e.preventDefault();if(view==='sat'&&LM&&SBPOS[d.b])LM.flyTo(SBPOS[d.b],17,{duration:1.2});else if(view!=='starbase'){view='starbase';drawMap()}showB(d.b)}
  else if(d.hub){showHub(d.hub)}
  else if(d.s){showS(d.s)}
- else if(d.barge){showBarge()}
+ else if(d.barge){showBarge();const b=D.barge,ll=(b.lat&&b.lon)?[b.lat,b.lon]:BARGEPOS[b.loc];if(view==='sat'&&LM&&ll)LM.flyTo(ll,12,{duration:1.4})}
  else if(d.back){panelDefault()}
  else if(d.t){ftype=d.t;fleet()}
  else if(d.d){dept=d.d;news()}
+ else if(d.dn){dept=d.dn;location.hash='#news';news();scrollTo(0,0)}
 });
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('g.hit')){e.preventDefault();e.target.dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
 $('#q').addEventListener('input',()=>news());
@@ -586,8 +593,8 @@ function header(){
 
 async function boot(){
  try{const r=await fetch('data.json',{cache:'no-store'});D=await r.json()}catch(err){$('#stamp').textContent='Could not load the latest data.';return}
- header();fleet();barge();news();depts();route();
- try{const r=await fetch('geo/states-albers-10m.json');US=await r.json();if(view==='us')$('#stage').innerHTML=usmap(true);barge()}catch(err){}
+ header();fleet();news();depts();route();
+ try{const r=await fetch('geo/states-albers-10m.json');US=await r.json();if(view==='us')$('#stage').innerHTML=usmap(true)}catch(err){}
 }
 boot();
 }
