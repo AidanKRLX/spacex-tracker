@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-12T23:15:00-05:00",
- "updatedNote": "No new sightings this hour; Flight 16 hazard window 16-22 Dec added.",
+ "updated": "2026-12-13T17:39:00-05:00",
+ "updatedNote": "No new sightings this hour; added Starlink deorbit of about 1,000 satellites.",
  "nextFlight": {
   "name": "Starship Flight 16",
   "vehicles": "Ship 43 + Booster 23",
@@ -492,6 +492,13 @@
    "title": "Starlink reports 13.6 million customers",
    "text": "SpaceX's third-quarter report put Starlink at 13.6 million consumer subscribers at the end of September, after adding 1.6 million in the quarter.",
    "src": "https://www.advanced-television.com/2026/12/03/starlink-reports-13-6m-customers/"
+  },
+  {
+   "date": "2026-12-01",
+   "dept": "Starlink",
+   "title": "Starlink retires about 1,000 satellites under new contact rule",
+   "text": "Starlink said it is steering roughly 1,000 satellites out of orbit after a new rule required continuous ground contact across the fleet.",
+   "src": "https://ts2.tech/en/starlink-orders-about-1000-satellites-out-of-orbit-under-new-safety-rule/"
   },
   {
    "date": "2026-11-25",
