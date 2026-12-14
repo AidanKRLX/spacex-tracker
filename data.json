@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-13T17:39:00-05:00",
- "updatedNote": "No new sightings this hour; added Starlink deorbit of about 1,000 satellites.",
+ "updated": "2026-12-13T17:55:00-05:00",
+ "updatedNote": "From X: Booster 24 at Gigabay Florida, Ship 45 at Massey’s for cryo, Ship 47 stacking started.",
  "nextFlight": {
   "name": "Starship Flight 16",
   "vehicles": "Ship 43 + Booster 23",
@@ -66,14 +66,18 @@
   {
    "id": "B24",
    "type": "booster",
-   "loc": "ytml",
+   "loc": "florida",
    "flight": "Flight 17",
-   "status": "On the barge You'll Thank Me Later at Port Canaveral, heading for KSC. Shipped without engines; Raptors go in at Gigabay Florida before tests at LC-39A.",
-   "date": "2026-12-12",
-   "src": "https://teslanorth.com/2026/12/12/spacex-starship-booster-arrives-florida/",
+   "status": "Unloaded from the barge at the KSC Turn Basin and rolled to the Roberts Road Gigabay, where it will get its Raptors before tanking tests at LC-39A.",
+   "date": "2026-12-13",
+   "src": "https://x.com/SpaceX/status/213219674565",
    "phase": "engines",
    "progress": 56,
    "history": [
+    {
+     "date": "2026-12-13",
+     "text": "Offloaded at KSC and rolled to Gigabay Florida"
+    },
     {
      "date": "2026-12-12",
      "text": "Arrived at Port Canaveral on the barge You'll Thank Me Later"
@@ -120,14 +124,18 @@
   {
    "id": "S45",
    "type": "ship",
-   "loc": "mb2",
+   "loc": "masseys",
    "flight": "",
-   "status": "Stacking complete; outfitting since 10 Nov.",
-   "date": "2026-12-01",
-   "src": "https://starshipdesk.com/strips/",
-   "phase": "outfitting",
-   "progress": 30,
+   "status": "Arrived at Massey’s overnight for cryogenic proof testing.",
+   "date": "2026-12-13",
+   "src": "https://x.com/RGVaerialphotos/status/2132208054221553696",
+   "phase": "cryo",
+   "progress": 38,
    "history": [
+    {
+     "date": "2026-12-13",
+     "text": "Rolled to Massey’s for cryo proof testing"
+    },
     {
      "date": "2026-11-10",
      "text": "Stacking complete; outfitting began"
@@ -148,6 +156,23 @@
     {
      "date": "2026-12-08",
      "text": "Stacking complete; outfitting began"
+    }
+   ]
+  },
+  {
+   "id": "S47",
+   "type": "ship",
+   "loc": "mb2",
+   "flight": "",
+   "status": "Nosecone and payload section and forward dome section moved into Mega Bay 2.",
+   "date": "2026-12-13",
+   "src": "https://x.com/RGVaerialphotos/status/21322260761",
+   "phase": "stacking",
+   "progress": 3,
+   "history": [
+    {
+     "date": "2026-12-13",
+     "text": "Nosecone and forward dome sections moved into Mega Bay 2"
     }
    ]
   },
@@ -318,13 +343,13 @@
  "barge": {
   "name": "You'll Thank Me Later",
   "short": "YTML",
-  "loc": "port_canaveral",
-  "lat": 28.408,
-  "lon": -80.595,
-  "where": "Port Canaveral, Florida, passing Jetty Park on the way up the Banana River to the KSC Turn Basin",
-  "cargo": "Super Heavy Booster 24 (no engines fitted)",
-  "date": "2026-12-12",
-  "next": "Unload Booster 24 at KSC, then return to Brownsville to collect Ship 44 for Flight 17.",
+  "loc": "turn_basin",
+  "lat": 28.583,
+  "lon": -80.651,
+  "where": "Empty at the KSC Turn Basin after offloading Booster 24.",
+  "cargo": "Empty",
+  "date": "2026-12-13",
+  "next": "Expected to return to the Port of Brownsville for the next stage.",
   "facts": [
    "Modified roll-on, roll-off barge with ballast pumps and tank pressurisation for loading",
    "No engines of its own: a tug tows it",
@@ -333,6 +358,10 @@
    "A second barge, YTML 2, is being built"
   ],
   "log": [
+   {
+    "date": "2026-12-13",
+    "text": "Booster 24 offloaded at the KSC Turn Basin and rolled to Gigabay Florida."
+   },
    {
     "date": "2026-12-12",
     "text": "Sailed past Jetty Park into Port Canaveral with Booster 24, bound for Kennedy Space Center"
@@ -350,9 +379,30 @@
     "text": "Arrived at the Port of Brownsville for the first time"
    }
   ],
-  "src": "https://spacecoastdaily.com/2026/12/spacex-starship-super-heavy-booster-passes-port-canaveral-on-way-to-kennedy-space-center/"
+  "src": "https://x.com/NASASpaceflight/status/2132096953840443508"
  },
  "news": [
+  {
+   "date": "2026-12-13",
+   "dept": "Rockets",
+   "title": "Booster 24 rolls to Gigabay Florida",
+   "text": "SpaceX unloaded Booster 24 at the KSC Turn Basin and moved it to the Roberts Road Gigabay; tanking tests at LC-39A come next.",
+   "src": "https://x.com/SpaceX/status/213219674565"
+  },
+  {
+   "date": "2026-12-13",
+   "dept": "Rockets",
+   "title": "Ship 45 at Massey’s for cryo testing",
+   "text": "Ship 45 arrived at Massey’s overnight for cryogenic proof testing.",
+   "src": "https://x.com/RGVaerialphotos/status/2132208054221553696"
+  },
+  {
+   "date": "2026-12-13",
+   "dept": "Rockets",
+   "title": "First Ship 47 sections enter Mega Bay 2",
+   "text": "Ship 47’s nosecone, payload section and forward dome moved into Mega Bay 2 for stacking.",
+   "src": "https://x.com/RGVaerialphotos/status/21322260761"
+  },
   {
    "date": "2026-12-12",
    "dept": "Rockets",
