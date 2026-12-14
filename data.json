@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-13T17:55:00-05:00",
- "updatedNote": "From X: Booster 24 at Gigabay Florida, Ship 45 at Massey’s for cryo, Ship 47 stacking started.",
+ "updated": "2026-12-13T23:43:38-05:00",
+ "updatedNote": "From X: Falcon 9 launched USSF-321 from Vandenberg and its booster landed on the droneship. Barge pin moved to the Turn Basin dock.",
  "nextFlight": {
   "name": "Starship Flight 16",
   "vehicles": "Ship 43 + Booster 23",
@@ -385,6 +385,13 @@
   {
    "date": "2026-12-13",
    "dept": "Rockets",
+   "title": "Falcon 9 launches USSF-321 from Vandenberg",
+   "text": "A Falcon 9 lifted off from SLC-4E at 6:11 PM Pacific on 13 Dec with the USSF-321 mission for the US Space Force. Booster B1103, on its eighth flight, landed on the droneship Of Course I Still Love You.",
+   "src": "https://x.com/NASASpaceflight/status/2132297553647739252"
+  },
+  {
+   "date": "2026-12-13",
+   "dept": "Rockets",
    "title": "Booster 24 rolls to Gigabay Florida",
    "text": "SpaceX unloaded Booster 24 at the KSC Turn Basin and moved it to the Roberts Road Gigabay; tanking tests at LC-39A come next.",
    "src": "https://x.com/LabPadre/status/2132216195453685873"
@@ -625,7 +632,7 @@
     "Flight 15 (13 Nov) achieved the first upper-stage tower catch",
     "Ship 43 and Booster 23 both static fired for Flight 16, targeted 16-20 Dec (unofficial)",
     "Booster 24 in Florida for Flight 17 from LC-39A; Raptors fitted at Gigabay Florida",
-    "Falcon 9 flew NROL-53 from Vandenberg on 11 Dec; Amazon Leo LF-04 set for 19 Dec",
+    "Falcon 9 flew USSF-321 from Vandenberg on 13 Dec, two days after NROL-53; Amazon Leo LF-04 set for 19 Dec",
     "Raptor and Merlin testing continues at McGregor"
    ]
   },
