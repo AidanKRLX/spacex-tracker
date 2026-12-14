@@ -386,7 +386,7 @@ const BLDG={
 /* Building positions on the ground [lat, lon], taken from OpenStreetMap building outlines */
 const SBPOS={starfactory:[25.98753,-97.18641],mb2:[25.98723,-97.18862],mb1:[25.98636,-97.18834],gigabay:[25.98568,-97.18747],sanchez:[25.98377,-97.18959],rocketgarden:[25.98585,-97.1902],masseys:[25.9502,-97.2503],pad1:[25.99613,-97.15474],pad2:[25.99673,-97.15809]};
 const LEFT={mb2:'l',mb1:'lb',rocketgarden:'l',pad2:'l'};
-const BARGEPOS={port_brownsville:[25.952,-97.399],port_canaveral:[28.408,-80.595],turn_basin:[28.583,-80.651],gbfl:[28.5456,-80.6651]};
+const BARGEPOS={port_brownsville:[25.952,-97.399],port_canaveral:[28.4109,-80.5983],turn_basin:[28.5839,-80.6456],gbfl:[28.5456,-80.6651]};
 const LOCNAME=Object.assign(Object.fromEntries(Object.entries(BLDG).map(([k,b])=>[k,b.name])),{ytml:'On the barge',gone:'Expended or lost',florida:'Florida',display:'On display'});
 
 let D=null,view='sat',ftype='all',dept='All',nshow=8;
@@ -510,7 +510,9 @@ function coast(){
 /* ---------- US map ---------- */
 let US=null;
 const proj=d3.geoAlbersUsa().scale(1300).translate([487.5,305]);
-const ROUTE=[[-97.15,26.07],[-96.6,25.6],[-92,25.2],[-86,24.6],[-82.5,24.25],[-81,24.45],[-80.1,25.4],[-79.95,27],[-80.4,28.2],[-80.59,28.41]];
+const ROUTE=[[-97.15,26.07],[-96.6,25.6],[-92,25.2],[-86,24.6],[-82.5,24.25],[-81,24.45],[-80.1,25.4],[-79.95,27],[-80.4,28.2],
+ /* Port Canaveral channel, Canaveral Locks, Banana River, then the canal into the KSC Turn Basin */
+ [-80.585,28.409],[-80.5902,28.4101],[-80.5983,28.4109],[-80.6065,28.4114],[-80.6317,28.4125],[-80.636,28.4197],[-80.6307,28.4434],[-80.6199,28.4718],[-80.6091,28.5002],[-80.6037,28.5144],[-80.5984,28.5349],[-80.603,28.5618],[-80.6044,28.5712],[-80.6066,28.5807],[-80.6102,28.5889],[-80.616,28.5913],[-80.6286,28.5884],[-80.6412,28.5852],[-80.6456,28.5839]];
 function usmap(){
  if(!US)return `<p style="padding:20px">Loading the map…</p>`;
  const path=d3.geoPath();
