@@ -70,7 +70,7 @@
    "flight": "Flight 17",
    "status": "Unloaded from the barge at the KSC Turn Basin and rolled to the Roberts Road Gigabay, where it will get its Raptors before tanking tests at LC-39A.",
    "date": "2026-12-13",
-   "src": "https://x.com/SpaceX/status/213219674565",
+   "src": "https://x.com/LabPadre/status/2132216195453685873",
    "phase": "engines",
    "progress": 56,
    "history": [
@@ -166,7 +166,7 @@
    "flight": "",
    "status": "Nosecone and payload section and forward dome section moved into Mega Bay 2.",
    "date": "2026-12-13",
-   "src": "https://x.com/RGVaerialphotos/status/21322260761",
+   "src": "https://x.com/RGVaerialphotos/status/2132226076155986017",
    "phase": "stacking",
    "progress": 3,
    "history": [
@@ -387,7 +387,7 @@
    "dept": "Rockets",
    "title": "Booster 24 rolls to Gigabay Florida",
    "text": "SpaceX unloaded Booster 24 at the KSC Turn Basin and moved it to the Roberts Road Gigabay; tanking tests at LC-39A come next.",
-   "src": "https://x.com/SpaceX/status/213219674565"
+   "src": "https://x.com/LabPadre/status/2132216195453685873"
   },
   {
    "date": "2026-12-13",
@@ -401,7 +401,7 @@
    "dept": "Rockets",
    "title": "First Ship 47 sections enter Mega Bay 2",
    "text": "Ship 47’s nosecone, payload section and forward dome moved into Mega Bay 2 for stacking.",
-   "src": "https://x.com/RGVaerialphotos/status/21322260761"
+   "src": "https://x.com/RGVaerialphotos/status/2132226076155986017"
   },
   {
    "date": "2026-12-12",
